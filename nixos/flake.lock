@@ -130,6 +130,26 @@
         "type": "github"
       }
     },
+    "commute-runner": {
+      "inputs": {
+        "nixpkgs": [
+          "nixos-2605"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796073243,
+        "narHash": "sha256-i/G0LYjDktLSnOhc/D8C+4byKyElch9778ReVvvlYpo=",
+        "owner": "albi005",
+        "repo": "commute-runner",
+        "rev": "45d25d8331a63636057fbad35277888b32b4146c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "albi005",
+        "repo": "commute-runner",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -610,6 +630,7 @@
         "alb1": "alb1",
         "bootvine": "bootvine",
         "comin": "comin",
+        "commute-runner": "commute-runner",
         "git-leave": "git-leave",
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",
