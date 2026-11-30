@@ -137,11 +137,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796073243,
-        "narHash": "sha256-i/G0LYjDktLSnOhc/D8C+4byKyElch9778ReVvvlYpo=",
+        "lastModified": 1796075022,
+        "narHash": "sha256-xYr+uWVFmlrWeGGDR72f5IPDg7PbObQ8OGOyoYZArbg=",
         "owner": "albi005",
         "repo": "commute-runner",
-        "rev": "45d25d8331a63636057fbad35277888b32b4146c",
+        "rev": "10c4272f4c217659798f92de6fb314b3e48051b8",
         "type": "github"
       },
       "original": {
