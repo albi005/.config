@@ -167,3 +167,17 @@ nh os test ~/.config/nixos       # test local changes without touching boot entr
 nh os switch ~/.config/nixos -H iron --target-host albi@iron --use-substitutes
 update                           # nix flake update --flake ~/.config/nixos
 ```
+
+### Adding a new app
+
+1. **Pin it in `nixos/flake.nix`** as a flake input, then run `nix flake lock ./nixos`:
+   ```nix
+   # If the app repo has its own flake.nix (preferred):
+   myapp.url = "github:albi005/myapp";
+   myapp.inputs.nixpkgs.follows = "nixos-2605";
+
+   # Or source-only (build it in this repo instead):
+   myapp = { url = "github:albi005/myapp"; flake = false; };
+   ```
+2. **Add a single host module** `nixos/hosts/<host>/<app>.nix` (see `nixos/hosts/iron/alb1.nix`) defining the package/service and system user, and import it from `nixos/hosts/<host>/configuration.nix`.
+3. **Deploy updates** after pushing to the app repo by running `deploy` (or `deploy myapp`) from a desktop — it bumps `flake.lock`, opens a PR, pre-builds & copies to `iron`, merges, and triggers `comin`.
