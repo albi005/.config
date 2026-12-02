@@ -79,6 +79,7 @@
                   config = {
                     allowUnfree = true;
                     android_sdk.accept_license = true;
+                    permittedInsecurePackages = [ "rider-2026.2.4" ];
                   };
                 };
                 nixos-2505 = import inputs.nixos-2505 {
