@@ -23,18 +23,56 @@ appimageTools.wrapType2 {
   extraPkgs =
     pkgs: with pkgs; [
       alsa-lib
+      cacert
+      curl
+      gamemode
+      gmp
+      gnutls
+      gst_all_1.gst-libav
+      gst_all_1.gst-plugins-bad
+      gst_all_1.gst-plugins-base
+      gst_all_1.gst-plugins-good
+      gst_all_1.gst-plugins-ugly
+      gst_all_1.gstreamer
+      krb5
       libdrm
       libglvnd
       libpulseaudio
       libsecret
+      libtasn1
+      libunwind
+      libva
       libxkbcommon
+      mangohud
       mesa
+      nettle
       nspr
       nss
+      ocl-icd
+      openldap
       openssl
+      p11-kit
+      pipewire
+      SDL2
       vulkan-loader
       wayland
     ];
+
+  multiPkgs =
+    pkgs:
+    appimageTools.defaultFhsEnvArgs.multiPkgs pkgs
+    ++ (with pkgs; [
+      alsa-lib
+      curl
+      gnutls
+      libdrm
+      libglvnd
+      libpulseaudio
+      mesa
+      openssl
+      p11-kit
+      vulkan-loader
+    ]);
 
   extraInstallCommands = ''
     install -d "$out/share/applications" "$out/share/pixmaps"
