@@ -121,8 +121,13 @@ in
         "d /usr/lib 0755 root root -"
         "d /usr/lib/systemd 0755 root root -"
         "d /usr/lib/systemd/system 0755 root root -"
+        "d /usr/lib/tmpfiles.d 0755 root root -"
         "d /usr/libexec 0755 root root -"
+        "d /usr/local/bin 0755 root root -"
+        "d /usr/local/sbin 0755 root root -"
         "d /usr/local/lib/systemd/system 0755 root root -"
+        "d /usr/share/dbus-1/system.d 0755 root root -"
+        "d /usr/share/polkit-1/actions 0755 root root -"
         "L+ /usr/bin/systemctl - - - - /run/current-system/sw/bin/systemctl"
       ];
 
