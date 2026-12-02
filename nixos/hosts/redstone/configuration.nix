@@ -15,6 +15,7 @@
     ../../modules/cloudflared.nix
     ../../modules/nix-sharing.nix
     ../../modules/t3code.nix
+    ../../modules/fortnite.nix
     # ../../modules/flutter-dev.nix
     # ../../modules/android-dev.nix
   ];

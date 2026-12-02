@@ -13,6 +13,7 @@
     ../../modules/cloudflared.nix
     ../../modules/nix-sharing.nix
     ../../modules/t3code.nix
+    ../../modules/fortnite.nix
   ];
 
   services.xserver.enable = true;
@@ -70,6 +71,8 @@
 
   services.statusApi.enable = true;
   services.statusApi.host = "netherite";
+
+  fortnite.useSignedCachyosKernel = true;
 
   networking.hostName = "netherite";
 
