@@ -114,6 +114,18 @@ in
       # One-way runtime disable for kexec (required by EAC Linux v2)
       boot.kernel.sysctl."kernel.kexec_load_disabled" = 1;
 
+      # EAC Linux v2 service installer (EasyAntiCheat_EOS_Setup) runs via pkexec
+      # (which strips PATH to /usr/sbin:/usr/bin:/sbin:/bin) and installs systemd
+      # units into /usr/lib/systemd/system/sockets.target.d.
+      systemd.tmpfiles.rules = [
+        "d /usr/lib 0755 root root -"
+        "d /usr/lib/systemd 0755 root root -"
+        "d /usr/lib/systemd/system 0755 root root -"
+        "d /usr/libexec 0755 root root -"
+        "d /usr/local/lib/systemd/system 0755 root root -"
+        "L+ /usr/bin/systemctl - - - - /run/current-system/sw/bin/systemctl"
+      ];
+
       users.users.albi.packages = with pkgs; [
         epicGamesLauncher
         mangohud
