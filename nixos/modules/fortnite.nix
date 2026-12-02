@@ -105,8 +105,10 @@ in
       };
 
       boot.kernelParams = [
-        # Enforce AMD IOMMU without passthrough (requires AMD-Vi / IOMMU enabled in BIOS)
+        # Enforce IOMMU without passthrough (EAC Linux v2 checks for both
+        # iommu.passthrough=0 and intel_iommu=on on /proc/cmdline even on AMD CPUs)
         "amd_iommu=on"
+        "intel_iommu=on"
         "iommu.passthrough=0"
         "lockdown=integrity"
       ];
