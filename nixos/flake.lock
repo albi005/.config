@@ -448,11 +448,11 @@
         "utils": "utils_2"
       },
       "locked": {
-        "lastModified": 1796180942,
-        "narHash": "sha256-SyRN9il7Cw1qf6Ab+OvWK+HzHPWqJDMiik5IwnKY+xw=",
+        "lastModified": 1796266515,
+        "narHash": "sha256-4s5q9nB+HHK243KHp6bDaVCQYmf2NiFgRdzgxidnQv8=",
         "owner": "limwa",
         "repo": "nix-t3code",
-        "rev": "4d3943d62d955246aa70b4e962cf5fc5b91542fc",
+        "rev": "fc730f7bee651e2b723e0acb22154a273bfd940c",
         "type": "github"
       },
       "original": {
