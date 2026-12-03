@@ -147,6 +147,7 @@
     # vscode
     nixos-unstable.google-chrome
     moodle-dl
+    nixos-unstable.kotlin-language-server
 
     # managed by t3code
     # nixos-unstable.antigravity-cli
