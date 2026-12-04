@@ -2,12 +2,15 @@
   config,
   lib,
   pkgs,
+  nixos-unstable,
   ...
 }:
 let
   cfg = config.fortnite;
-  cachyosEac = pkgs.callPackage ../pkgs/cachyos-eac { };
-  epicGamesLauncher = pkgs.callPackage ../pkgs/epic-games-launcher { };
+  cachyosEac = pkgs.callPackage ../pkgs/cachyos-eac { inherit nixos-unstable; };
+  epicGamesLauncher = pkgs.callPackage ../pkgs/epic-games-launcher {
+    umu-launcher-unwrapped = nixos-unstable.umu-launcher-unwrapped;
+  };
   esp = config.boot.loader.efi.efiSysMountPoint;
 
   eacCheck = pkgs.writeShellApplication {
@@ -143,6 +146,14 @@ in
 
     (lib.mkIf cfg.useSignedCachyosKernel {
       boot.kernelPackages = cachyosEac.kernelPackages;
+
+      # Use CachyOS's pre-signed ZFS and NVIDIA open kernel modules (with matching
+      # 620.85.02 userspace) so module.sig_enforce=1 loads them cleanly.
+      boot.zfs.modulePackage = lib.mkIf config.boot.zfs.enabled (lib.mkForce cachyosEac.zfsModule);
+      hardware.nvidia = lib.mkIf (lib.elem "nvidia" config.services.xserver.videoDrivers) {
+        open = lib.mkForce true;
+        package = lib.mkForce cachyosEac.nvidiaOpenPackage;
+      };
 
       # Exact LSM list required by EAC Linux v2 / CachyOS eac-status
       security.lsm = lib.mkForce [

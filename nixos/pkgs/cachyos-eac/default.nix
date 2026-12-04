@@ -5,16 +5,29 @@
   writeText,
   zstd,
   kmod,
+  zfs,
   linuxPackagesFor,
+  nixos-unstable,
 }:
 let
-  kernelVersion = "7.3.5";
-  kernelRelease = "2";
+  kernelVersion = "7.3.7";
+  kernelRelease = "3";
   modDirVersion = "${kernelVersion}-${kernelRelease}-cachyos-eac";
+  nvidiaVersion = "620.85.02";
 
   kernelSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
-    hash = "sha256-i5PoJSXsbmdX1rHY+yLGG0cJ+7YjmuqZEX6d+ZIHi/k=";
+    hash = "sha256-HwFpVfMGTW0ui8KSYP62ps7hXAXOqGVqk1t1kNNNTMM=";
+  };
+
+  nvidiaOpenSrc = fetchurl {
+    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
+    hash = "sha256-3/l5p9AWC3tlnOW2xQ3ph7cXsAZ+ZGPOTxk/2hcqjfA=";
+  };
+
+  zfsSrc = fetchurl {
+    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-zfs-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
+    hash = "sha256-NnpxUxXo9GhwGVcvvVf1Rsr+sNmLKo2bkF10J+Fjw9U=";
   };
 
   systemdBootSrc = fetchurl {
@@ -26,6 +39,39 @@ let
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos-eac-signing-key-1-2-any.pkg.tar.zst";
     hash = "sha256-qnr47+0KwggYoPxCMiFQckI3arqzJJusQVJN3ztLxI0=";
   };
+
+  mkSignedExtraModule =
+    {
+      pname,
+      version,
+      src,
+      description,
+    }:
+    stdenvNoCC.mkDerivation {
+      inherit pname version src;
+
+      nativeBuildInputs = [ zstd ];
+
+      dontUnpack = true;
+      dontConfigure = true;
+      dontBuild = true;
+      # Keep PKCS#7 module signatures byte-for-byte intact.
+      dontStrip = true;
+      dontPatchELF = true;
+      dontFixup = true;
+
+      installPhase = ''
+        mkdir -p work "$out/lib/modules/${modDirVersion}/extramodules"
+        tar --zstd -xf "$src" -C work
+        cp -a "work/usr/lib/modules/${modDirVersion}/extramodules/." \
+          "$out/lib/modules/${modDirVersion}/extramodules/"
+      '';
+
+      meta = {
+        inherit description;
+        platforms = [ "x86_64-linux" ];
+      };
+    };
 
   kernel = lib.makeOverridable (
     { ... }:
@@ -115,6 +161,36 @@ let
     }
   ) { };
 
+  nvidiaOpenModule = mkSignedExtraModule {
+    pname = "linux-cachyos-eac-nvidia-open";
+    version = nvidiaVersion;
+    src = nvidiaOpenSrc;
+    description = "Pre-signed CachyOS EAC NVIDIA open kernel modules (${nvidiaVersion})";
+  };
+
+  zfsModule = mkSignedExtraModule {
+    pname = "linux-cachyos-eac-zfs";
+    # Match NixOS userspace zfs.version to satisfy boot.zfs.modulePackage assertion
+    # (CachyOS ships OpenZFS 2.4.5-1 which is ioctl/ABI-compatible with 2.4.4 userspace).
+    version = zfs.version;
+    src = zfsSrc;
+    description = "Pre-signed CachyOS EAC ZFS kernel modules";
+  };
+
+  nvidiaOpenUserspace = nixos-unstable.linuxPackages.nvidiaPackages.mkDriver {
+    version = nvidiaVersion;
+    sha256_64bit = "sha256-fk2KHmkMo9S5vVZQ0ZRQuGTvlw600Kizp038uEOV5TQ=";
+    openSha256 = "sha256-pMAfJikevW482raBJdRBfqMwP9tJemA2znTVJRumPCo=";
+    settingsSha256 = "sha256-FNI2CPrH4Bwde4lHH4jiR8veuZLkz9mzJqnYfRRkMws=";
+    persistencedSha256 = "sha256-VpnStvOPKS7teaUY3enObBuDSaS4F1p71ZyXBV8T8as=";
+  };
+
+  nvidiaOpenPackage = nvidiaOpenUserspace.overrideAttrs (old: {
+    passthru = old.passthru // {
+      open = nvidiaOpenModule;
+    };
+  });
+
   systemdBootSigned = stdenvNoCC.mkDerivation {
     pname = "systemd-boot-cachyos-signed";
     version = "262.2_1-1";
@@ -160,6 +236,13 @@ let
   };
 in
 {
-  inherit kernel systemdBootSigned signingKey;
+  inherit
+    kernel
+    nvidiaOpenModule
+    nvidiaOpenPackage
+    zfsModule
+    systemdBootSigned
+    signingKey
+    ;
   kernelPackages = linuxPackagesFor kernel;
 }
