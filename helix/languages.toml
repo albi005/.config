@@ -8,6 +8,9 @@ command = "helm_ls"
 [language-server.yaml-language-server.config.yaml]
 schemas = { "https://json.schemastore.org/kustomization" = "kustomization.yaml" }
 
+[language-server.kotlin-language-server.config.kotlin.compiler.jvm]
+target = "21"
+
 # Add an entry for every used language to enable coding-time tracking
 # https://github.com/helix-editor/helix/blob/master/languages.toml#L293
 [[language]]
@@ -56,6 +59,9 @@ language-servers = [ "vhdl_ls", "wakatime" ]
 [[language]]
 name = "lua"
 language-servers = [ "lua-language-server", "wakatime" ]
+[[language]]
+name = "c-sharp"
+language-servers = [ "omnisharp", "wakatime" ]
 
 # Fix .pl being perl instead of prolog
 # https://github.com/jamesnvc/lsp_server#helix

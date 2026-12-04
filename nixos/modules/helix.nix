@@ -19,6 +19,7 @@
     nixos-unstable.helm-ls
     pkgs.superhtml # HTML formatter and LS, in Zig
     pkgs.lua-language-server # hyprland config
+    pkgs.omnisharp-roslyn # C# language server
     pkgs.protols # Protocol Buffers Language Server (.proto files)
     pkgs.typescript-language-server
     pkgs.vhdl-ls # Very High Speed Integrated Circuit Hardware Description Language
