@@ -86,6 +86,11 @@ in
       programs.gamescope.enable = true;
       users.users.albi.extraGroups = [ "gamemode" ];
 
+      # Provides org.freedesktop.Flatpak.Development (flatpak-session-helper) so
+      # EAC Linux v2 setup inside umu-run's pressure-vessel container can run
+      # `flatpak-spawn --host` without needing the Steam client open.
+      services.flatpak.enable = true;
+
       # Allow running the native Epic Games Launcher Linux Preview AppImage directly
       programs.appimage = {
         enable = true;
