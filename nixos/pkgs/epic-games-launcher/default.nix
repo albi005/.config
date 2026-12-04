@@ -12,7 +12,10 @@
 let
   pname = "epic-games-launcher";
   version = "0.127.0+gc5cf008";
-  defaultProtonPin = "UMU-Proton-11.0-2e";
+  # Use GE-Proton (not UMU-Proton) so H.264/AAC Media Foundation decoders are
+  # included for Fortnite's ElectraPlayer videos, while still running inside
+  # umu-run's Steam Linux Runtime (sniper) container.
+  defaultProtonPin = "GE-Proton11-16";
 
   src = fetchurl {
     name = "EpicGamesLauncher-0.127.0.AppImage";
