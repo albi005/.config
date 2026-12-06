@@ -219,4 +219,10 @@
     powerManagement.finegrained = false;
     open = false;
   };
+
+  home-manager.users.albi = { ... }: {
+    home.file.".config/hypr/host.lua".text = ''
+      hl.config{input={kb_options='grp:win_space_toggle,caps:swapescape'}}
+    '';
+  };
 }
