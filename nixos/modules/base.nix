@@ -100,7 +100,7 @@
       pkgs.cargo # rust package manager/build system
       pkgs.cloc # Count Lines Of Code
       pkgs.cmatrix # Matrix like effect in your terminal
-      # nixos-unstable.codex # OpenAI slop CLI
+      nixos-unstable.codex # OpenAI slop CLI
       pkgs.corepack # pnpm pnpx yarn yarnpkg
       pkgs.cmctl # Kubernetes cert-manager manager
       pkgs.difftastic # structural diffs
