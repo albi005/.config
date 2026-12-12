@@ -11,6 +11,10 @@ let
   nixos-config = config;
 in
 {
+  imports = [
+    ./agents.nix
+  ];
+
   hardware.bluetooth.enable = true; # use with bluetuith
   programs.dconf.enable = true; # gnome settings backend https://nixos.wiki/wiki/Home_Manager#I_cannot_set_GNOME_or_Gtk_themes_via_home-manager
   # programs.firefox.enable = true;
