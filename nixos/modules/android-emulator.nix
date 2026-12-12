@@ -40,6 +40,7 @@ in
   systemd.services.t3code = {
     path = [
       androidSdk
+      pkgs.ffmpeg-headless
     ];
     environment = {
       ANDROID_HOME = androidHome;
