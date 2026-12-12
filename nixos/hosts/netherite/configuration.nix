@@ -13,6 +13,7 @@
     ../../modules/cloudflared.nix
     # ../../modules/nix-sharing.nix
     ../../modules/t3code.nix
+    ../../modules/android-emulator.nix
     ../../modules/fortnite.nix
   ];
 

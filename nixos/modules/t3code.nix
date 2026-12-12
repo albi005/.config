@@ -35,6 +35,8 @@ in
       config.services.tailscale.package
       deepseek-harness
       nixos-unstable.codex
+      pkgs.nodejs
+      pkgs.procps
     ];
     preStart = ''
       for ((i = 0; i < 60; i++)); do
