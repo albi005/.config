@@ -34,7 +34,7 @@ in
     path = [
       config.services.tailscale.package
       deepseek-harness
-    nixos-unstable.codex
+      nixos-unstable.codex
     ];
     preStart = ''
       for ((i = 0; i < 60; i++)); do
