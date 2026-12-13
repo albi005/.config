@@ -192,8 +192,10 @@
   systemd.services.nzxt = {
     description = "NZXT Kraken and Smart Device V1 setup";
     wantedBy = [ "default.target" ];
+    restartIfChanged = false;
     serviceConfig = {
       Type = "oneshot";
+      RemainAfterExit = true;
       ExecStart = [
         "${pkgs.liquidctl}/bin/liquidctl initialize all"
         "${pkgs.liquidctl}/bin/liquidctl --match Kraken set sync color off"
