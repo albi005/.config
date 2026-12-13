@@ -1,9 +1,5 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
-  imports = [
-    # ../pkgs/qbittorrent.nix
-  ];
-
   nixpkgs.config.permittedInsecurePackages = [
     "aspnetcore-runtime-wrapped-6.0.36"
     "dotnet-sdk-7.0.410"

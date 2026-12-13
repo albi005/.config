@@ -22,6 +22,7 @@
 !/wezterm/**
 
 !/.gitignore
+!/AGENTS.md
 !/README.md
 !/init.sh
 !/initinit.sh
