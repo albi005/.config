@@ -4,7 +4,6 @@
 !*/
 
 # include
-!/.github/**
 !/ags/**
 !/alacritty/**
 !/albert/**
@@ -24,7 +23,7 @@
 
 !/.gitignore
 !/README.md
-!/init.sh
+!/init.ts
 !/initinit.sh
 !/mimeapps.list
 

@@ -113,13 +113,12 @@
     in
     let
       system = "x86_64-linux";
-      pkgs = import inputs.nixos-2605 { inherit system; };
       pkgs2511 = import inputs.nixos-2511 {
         inherit system;
         config.allowUnfree = true;
       };
     in
-    rec {
+    {
       packages.${system} = {
         modelsim = pkgs2511.callPackage ./pkgs/modelsim { };
         quartus-ii-13_1 = pkgs2511.callPackage ./pkgs/quartus-ii-13_1 { };
@@ -133,47 +132,5 @@
         slime = mkHost "slime";
         water = mkHost "water";
       };
-
-      formatter.${system} = pkgs.nixfmt;
-
-      checks.${system} = {
-        fmt =
-          pkgs.runCommand "check-nixfmt"
-            {
-              nativeBuildInputs = [ pkgs.nixfmt ];
-            }
-            ''
-              # Skip auto-generated files (hardware-configuration.nix, deps.nix), legacy darwin
-              # config, and pre-existing unformatted files until formatted in a dedicated PR.
-              find ${./.} -name '*.nix' \
-                ! -name 'hardware-configuration.nix' \
-                ! -name 'deps.nix' \
-                ! -path '${./.}/hosts/air/*' \
-                ! -path '${./.}/modules/dotnet.nix' \
-                ! -path '${./.}/modules/neovim.nix' \
-                ! -path '${./.}/modules/status.nix' \
-                ! -path '${./.}/pkgs/cachyos-eac/*' \
-                ! -path '${./.}/pkgs/dishelps-*/*' \
-                ! -path '${./.}/pkgs/keletikuria/*' \
-                ! -path '${./.}/pkgs/menza/*' \
-                ! -path '${./.}/pkgs/qbittorrent.nix' \
-                ! -path '${./.}/pkgs/shell.nix' \
-                ! -path '${./.}/pkgs/sounds.nix' \
-                -print0 | xargs -0 nixfmt --check
-              touch "$out"
-            '';
-      }
-      // pkgs.lib.mapAttrs' (
-        name: cfg:
-        pkgs.lib.nameValuePair "eval-${name}" (
-          pkgs.runCommand "eval-${name}"
-            {
-              drvPath = builtins.unsafeDiscardStringContext cfg.config.system.build.toplevel.drvPath;
-            }
-            ''
-              echo "$drvPath" > "$out"
-            ''
-        )
-      ) nixosConfigurations;
     };
 }

@@ -2,6 +2,6 @@
 set -euo pipefail
 
 cd "$HOME"
-curl -fsSL https://raw.githubusercontent.com/albi005/.config/main/init.sh -o ./init.sh
-chmod +x ./init.sh
-exec ./init.sh
+curl -fsSL https://raw.githubusercontent.com/albi005/.config/main/init.ts -o ./init.ts
+chmod +x ./init.ts
+exec ./init.ts
