@@ -22,22 +22,26 @@ const editorFlag = Flag.Literals("editor", editorChoices).pipe(
 );
 
 const hostNameFlag = Flag.String("hostname").pipe(
-  Flag.withDescription("NixOS host name"),
+  Flag.withDescription("NixOS host name (default: nixos)"),
   Flag.filter((value) => hostNamePattern.test(value), () => hostNameError),
   Flag.withFallbackPrompt(
     Prompt.String({
       message: "Hostname",
+      default: "nixos",
       validate: (value) => (hostNamePattern.test(value) ? Effect.succeed(value) : Effect.fail(hostNameError)),
     }),
   ),
+  Flag.withDefault("nixos"),
 );
 
 const skipEditorFlag = Flag.Boolean("no-edit").pipe(
   Flag.withDescription("Skip opening editor before rebuild"),
+  Flag.withDefault(false),
 );
 
 const skipRebuildFlag = Flag.Boolean("no-rebuild").pipe(
   Flag.withDescription("Skip running nixos-rebuild switch"),
+  Flag.withDefault(false),
 );
 
 const runInteractive = (command: string[], cwd?: string) => {
