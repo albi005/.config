@@ -26,9 +26,11 @@ const hostNameFlag = Flag.String("hostname").pipe(
   Flag.filter((value) => hostNamePattern.test(value), () => hostNameError),
   Flag.withFallbackPrompt(
     Prompt.String({
-      message: "Hostname",
-      default: "nixos",
-      validate: (value) => (hostNamePattern.test(value) ? Effect.succeed(value) : Effect.fail(hostNameError)),
+      message: "Hostname (default: nixos)",
+      validate: (value) => {
+        const resolved = value || "nixos";
+        return hostNamePattern.test(resolved) ? Effect.succeed(resolved) : Effect.fail(hostNameError);
+      },
     }),
   ),
   Flag.withDefault("nixos"),
