@@ -6,7 +6,21 @@
   nixos-unstable,
   ...
 }:
+let
+  nixosConfig = config;
 
+  # Distinct user@host prompt color per machine so SSH / terminal sessions are
+  # recognizable at a glance (ANSI colors align with Alacritty's Catppuccin Mocha palette).
+  hostPromptColor =
+    {
+      redstone = "01;31"; # red
+      netherite = "01;35"; # magenta
+      water = "01;36"; # cyan
+      iron = "01;37"; # silver/white
+      slime = "01;32"; # green
+    }
+    .${nixosConfig.networking.hostName} or "01;1";
+in
 {
   imports = [
     ./comin.nix
@@ -23,8 +37,6 @@
   # fancy UI showing what's happening at boot instead of boring logs
   services.bootvine.enable = true;
 
-  # nix.package = pkgs.lixPackageSets.stable.lix;
-
   nixpkgs.config.allowUnfree = true;
   nix = {
     settings = {
@@ -36,11 +48,9 @@
       # https://wiki.nixos.org/wiki/Binary_Cache#Using_a_binary_cache
       substituters = [
         "https://nix-community.cachix.org"
-        "https://nvf.cachix.org"
       ];
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI="
       ];
     };
     gc = {
@@ -85,14 +95,13 @@
     # /etc/profile sources /nix/store/*-set-environment
     variables = {
       NIXPKGS_ALLOW_UNFREE = "1";
-      # JAVA_HOME = "${pkgs.jdk17}";
     };
 
     systemPackages = [
       pkgs.delve
       pkgs.gdlv
 
-      inputs.git-leave.packages."${pkgs.stdenv.hostPlatform.system}".default # searches for uncommited/unpushed git changes
+      inputs.git-leave.packages."${pkgs.stdenv.hostPlatform.system}".default # searches for uncommitted/unpushed git changes
       pkgs.bat # cat/less with highlighting
       pkgs.bottom # task manager, `btm`
       pkgs.bun # js but based and fast af
@@ -111,17 +120,13 @@
       pkgs.fd # find file by name
       pkgs.file # file info
       pkgs.gcc
-      # nixos-unstable.gemini-cli # google's vibe-slop cli
       pkgs.gh # github cli, `gh auth setup-git`
       pkgs.glow # .md reader tui
       pkgs.gnumake # `make`
-      # pkgs.go
-      # pkgs.gopls
-      # pkgs.gotools
       pkgs.inetutils # dnsdomainname ftp hostname ifconfig logger ping ping6 rcp rexec rlogin rsh talk telnet tftp traceroute whois
       pkgs.iperf # speed test between hosts
       pkgs.jq # command-line JSON processor
-      pkgs.k3d # instant Kubernetes clusters `k3d cluster create mycluster --image rancher/k3s:v1.34.3-k3s1`
+      pkgs.k3d # instant Kubernetes clusters
       nixos-unstable.k9s # Kubernetes TUI
       nixos-unstable.kcl # fancy language for kubernetes configuration
       nixos-unstable.kubecolor # kubectl but with colors
@@ -131,66 +136,40 @@
       nixos-unstable.kubelogin-oidc # for auth to KSZK Kubernetes cluster, `kubectl oidc-login`
       nixos-unstable.kubernetes-helm # kubernetes package manager
       pkgs.lsd # ls but rust
-      # pkgs.maven # java slop "build system", `mvn`
-      # pkgs.netscanner # nmap tui
       nixos-unstable.nil # nix ls: refactorings
-      nixos-unstable.nixd # nix ls: code completion and documentation for packages and options, even shows package versions in inlay hints
+      nixos-unstable.nixd # nix ls: code completion and documentation for packages and options
       pkgs.nixfmt # official nix formatter
       pkgs.nmap # hackerman, `sudo nmap 192.168.0.0/24`
       pkgs.nodejs # slop machine
       pkgs.nvd # NixOS closure diff tool
       pkgs.onefetch # neofetch for git
-      nixos-unstable.opencode # open source vibe coding cli      pkgs.pstree # processs tree
+      nixos-unstable.opencode # open source vibe coding cli
+      pkgs.pstree # process tree
       pkgs.python3 # even slower slop machine
       pkgs.restic # backups
       pkgs.ripgrep # rg, find text in files
-      nixos-unstable.ruff # minister of the Prime Minister's Office, python formatter/linter for helix
+      nixos-unstable.ruff # python formatter/linter for helix
       pkgs.rustic # restic but rust
       pkgs.rustc # rust compiler
-      # pkgs.rustup
-      # pkgs.scryer-prolog # Prolog implementation in Rust
       pkgs.sl # train
       pkgs.smartmontools # ssd health
       pkgs.sqlcmd # sql server
       pkgs.sqlite # CLI for database in a single file, most used software in the world
       pkgs.sshfs # mount ssh
-      # pkgs.swi-prolog-gui
       pkgs.systemctl-tui
       pkgs.tcpdump
       nixos-unstable.tinymist # language server for typst
-      # pkgs.trippy # tracecroute tui
       nixos-unstable.ty # python ls for helix
       nixos-unstable.typst # LaTeX but like markdown and rust btw
       pkgs.typescript # duct tape for slopscript
       pkgs.unzip
       nixos-unstable.uv # faster python package manager
       nixos-unstable.vcluster
-      # (pkgs.vcluster.overrideAttrs (oldAttrs: rec {
-      #   version = "0.32.0";
-
-      #   src = pkgs.fetchFromGitHub {
-      #     owner = "loft-sh";
-      #     repo = "vcluster";
-      #     tag = "v${version}";
-      #     hash = "sha256-fXEVKt7EU5+FfaTO6YdcUBDKb7b/3CHoLxyUlmwARfA=";
-      #   };
-
-      #   # You MUST add this block because it doesn't auto-update
-      #   ldflags = [
-      #     "-s"
-      #     "-w"
-      #     "-X main.version=${version}"
-      #     "-X main.goVersion=${pkgs.lib.getVersion pkgs.go}"
-      #   ];
-      # }))
-      pkgs.vscode-json-languageserver
       pkgs.wakatime-cli # coding time tracker, might be needed when offline
       pkgs.wget
       pkgs.xclip
       pkgs.xz
-      pkgs.yaml-language-server
       pkgs.yarn # yet another slopscript package manager
-      pkgs.yazi # file explorer tui
       pkgs.yt-dlp
       pkgs.zip # `zip -r zip.zip *.zip`
       pkgs.zoxide # cd but rust
@@ -277,18 +256,17 @@
             b = "headsetcontrol -b";
             bell = "(printf '\\a' && sleep .15 && printf '\\a' && sleep .4 && printf '\\a' && sleep .15 && printf '\\a')";
             c = "clear";
-            c-bash = "nvim ~/.profile && source ~/.profile";
-            c-hyprland = "PREV_PWD=$PWD; cd ~/.config/hypr; nvim hyprland.conf; cd $PREV_PWD";
-            c-nix = "PREV_PWD=$PWD; cd ~/.config/nixos; v; cd $PREV_PWD";
-            c-scripts = "PREV_PWD=$PWD; cd ~/.config/scripts; v; cd $PREV_PWD";
-            c-vim = "PREV_PWD=$PWD; cd ~/.config/nvim; v; cd $PREV_PWD";
+            c-hx = "(cd ~/.config/helix && hx .)";
+            c-hyprland = "(cd ~/.config/hypr && hx hyprland.lua)";
+            c-nix = "(cd ~/.config/nixos && hx .)";
+            c-scripts = "(cd ~/.config/scripts && hx .)";
             cfg = "cd ~/.config";
             cl = "c && l";
             colors = "curl -s https://gist.githubusercontent.com/grhbit/db6c5654fa976be33808b8b33a6eb861/raw/1875ff9b84a014214d0ce9d922654bb34001198e/24-bit-color.sh | bash";
             cw = "comin watch";
             dw = "dotnet watch --non-interactive";
             e = "python3 $HOME/.config/scripts/print-env.py";
-            ed = "nvim";
+            ed = "hx";
             f = "fastfetch";
             fn = "fortnite";
             fortnite = "systemctl reboot --boot-loader-entry auto-windows";
@@ -297,11 +275,12 @@
             h = "curl -v -o /dev/null";
             l = "lsd -al --group-directories-first --date '+%Y.%m.%d %H:%M'";
             n = "${pkgs.mpv}/bin/mpv ${sounds.vine} --no-terminal >/dev/null 2>&1 & disown";
-            nano = "nvim";
+            nano = "hx";
             p = "${pkgs.mpv}/bin/mpv ${sounds.pipe} --volume=40 --no-terminal >/dev/null 2>&1 & disown";
             ports = "sudo ${pkgs.unixtools.netstat}/bin/netstat -tulpn";
-            rb = "sudo nixos-rebuild switch --flake /home/albi/.config/nixos"; # rebuild desktop; use versions from lock file
-            rbs = "rb --recreate-lock-file --no-write-lock-file"; # rebuild server; use latest version of everything without updating the lock file
+            rb = "nh os switch";
+            rbs = "nh os test";
+            rbt = "nh os test";
             rsync = "rsync --progress";
             st = "systemctl-tui";
             sus = "systemctl suspend";
@@ -309,25 +288,18 @@
             tree = "l --tree --group-directories-first";
             try = "nix-shell -p";
             update = "nix flake update --flake /home/albi/.config/nixos";
-            v = "nvim .";
+            v = "hx .";
           };
 
+        # Runs for all shells (including non-interactive SSH commands).
         bashrcExtra = ''
-          export PATH="$PATH:/home/albi/.dotnet/tools:/home/albi/.cargo/bin:/home/albi/.cache/.bun/bin:/home/albi/.npm-packages/bin";
-          export PS1="\\[\\033[01;1m\\]\\u@\\h \\[\\033[01;33m\\]\\w \\[\\033[01;35m\\]\$ \\[\\033[00m\\]";
-          export NODE_PATH=~/.npm-packages/lib/node_modules;
+          export PATH="$PATH:$HOME/.dotnet/tools:$HOME/.cargo/bin:$HOME/.cache/.bun/bin:$HOME/.npm-packages/bin"
+          export NODE_PATH="$HOME/.npm-packages/lib/node_modules"
+        '';
 
-          # https://yazi-rs.github.io/docs/quick-start#shell-wrapper
-          function y() {
-              local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-              yazi "$@" --cwd-file="$tmp"
-              if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-                  builtin cd -- "$cwd"
-              fi
-              rm -f -- "$tmp"
-          }
-
-          # https://github.com/ajeetdsouza/zoxide#installation
+        # Runs only for interactive shells (yazi `y` wrapper is added by programs.yazi).
+        initExtra = ''
+          PS1='\[\033[${hostPromptColor}m\]\u@\h \[\033[01;33m\]\w \[\033[01;35m\]\$ \[\033[00m\]'
           eval "$(${pkgs.zoxide}/bin/zoxide init bash)"
         '';
       };
@@ -356,10 +328,7 @@
         };
       };
 
-      # programs.difftastic.enable = true;
-      # programs.difftastic.git.enable = true;
-
-      # DONT'T TOUCH
+      # DON'T TOUCH
       home.stateVersion = "23.05";
     };
   home-manager.useGlobalPkgs = true;
