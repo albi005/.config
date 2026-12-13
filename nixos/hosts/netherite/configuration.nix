@@ -99,28 +99,9 @@
 
   services.tailscale.useRoutingFeatures = "both";
 
-  services.restic = {
-    server = {
-      enable = true;
-      appendOnly = true;
-      extraFlags = [ "--no-auth" ];
-      listenAddress = "31415";
-    };
-    # backups = {
-    #     local = {
-    #         paths = [
-    #             "/home/albi/secrets/"
-    #             "/var/lib/backup/"
-    #             "/var/lib/couchdb/.shards/"
-    #             "/var/lib/couchdb/shards/"
-    #             "/var/lib/couchdb/*.couch"
-    #             "/var/lib/couchdb/local.ini"
-    #         ];
-    #         repository = "rest:http://netherite:31415/iron";
-    #         passwordFile = "/home/albi/secrets/restic.key";
-    #         initialize = true;
-    #     };
-    # };
+  backups.server = {
+    enable = true;
+    listenAddress = "100.69.0.1:31415";
   };
 
   services.nginx = {

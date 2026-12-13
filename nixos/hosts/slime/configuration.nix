@@ -42,28 +42,31 @@
     after = [ "tailscaled.service" ];
   };
 
-  services = {
-    restic = {
-      backups = {
-        iron = {
-          backupPrepareCommand = ''
-            mkdir -p dfvdb
-            ${pkgs.sqlcmd}/bin/sqlcmd -S 100.67.9.2 \
-                   -U sa -P '<YourStrong!Passw0rd>' \
-                   -Q "backup database DFV9_2016_08_30 to disk = '/var/opt/mssql/data/DFV9_2016_08_30.bak' WITH INIT, COPY_ONLY"
-          '';
-          paths = [
-            "/home/albi/secrets/"
-            "/var/lib/dfvdb/data/DFV9_2016_08_30.bak"
-            "/shared/Megosztott"
-            "/shared/Kozos"
-          ];
-          repository = "rest:http://iron.tail36baa.ts.net:31415/slime";
-          passwordFile = "/home/albi/secrets/restic.key";
-          initialize = true;
-        };
-      };
-    };
+  backups.jobs.iron = {
+    repository = "rest:http://iron.tail36baa.ts.net:31415/slime";
+    after = [ "docker-dfv.service" ];
+    wants = [ "docker-dfv.service" ];
+    # Read MSSQL SA password from /home/albi/secrets/mssql-sa-password when present
+    # (via SQLCMDPASSWORD so it never appears in ps/process listings). Falls back to
+    # the container's initial placeholder password with a warning until migrated.
+    extraPrepareCommands = ''
+      sa_pw_file="/home/albi/secrets/mssql-sa-password"
+      if [ -r "$sa_pw_file" ]; then
+        sa_pw="$(${pkgs.coreutils}/bin/tr -d '\r\n' < "$sa_pw_file")"
+        export SQLCMDPASSWORD="$sa_pw"
+      else
+        echo "WARNING: $sa_pw_file not found; falling back to default placeholder password (migrate SA password into $sa_pw_file)" >&2
+        export SQLCMDPASSWORD='<YourStrong!Passw0rd>'
+      fi
+      ${pkgs.sqlcmd}/bin/sqlcmd -S 100.67.9.2 -U sa -b \
+        -Q "BACKUP DATABASE DFV9_2016_08_30 TO DISK = '/var/opt/mssql/data/DFV9_2016_08_30.bak' WITH INIT, COPY_ONLY"
+    '';
+    paths = [
+      "/home/albi/secrets/"
+      "/var/lib/dfvdb/data/DFV9_2016_08_30.bak"
+      "/shared/Megosztott"
+      "/shared/Kozos"
+    ];
   };
 
   fileSystems = {

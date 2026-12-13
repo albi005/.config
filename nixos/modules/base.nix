@@ -9,8 +9,10 @@
 
 {
   imports = [
+    ./backups.nix
     ./comin.nix
     ./status.nix
+    ./tailscale.nix
     # ./neovim.nix
     ./helix.nix
   ];
@@ -201,15 +203,11 @@
   programs.git.enable = true;
   programs.nix-ld.enable = true; # enables running dynamic binaries that haven't been patched for nixos
   programs.nix-ld.package = pkgs.nix-ld;
-  services.tailscale.enable = true; # p2p vpn
-
-  systemd.services.tailscaled.before = [ "nginx.service" ]; # make nginx wait for tailscale
 
   networking = {
     networkmanager.enable = true;
     firewall = {
       enable = true;
-      trustedInterfaces = [ "tailscale0" ];
     };
 
     # Cloudflare DNS
