@@ -4,76 +4,55 @@
 #!nix-shell -p bun git gum neovim helix nixd nano
 */
 
+import { $ } from "bun";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
-const run = (cmd: string[], cwd?: string) => {
-  const { exitCode } = Bun.spawnSync(cmd, { cwd, stdio: ["inherit", "inherit", "inherit"] });
+const runInteractive = (command: string[], cwd?: string) => {
+  const { exitCode } = Bun.spawnSync(command, { cwd, stdio: ["inherit", "inherit", "inherit"] });
   if (exitCode !== 0) process.exit(exitCode || 1);
 };
 
-const capture = (cmd: string[]) => {
-  const res = Bun.spawnSync(cmd, { stdin: "inherit", stdout: "pipe", stderr: "inherit" });
-  if (res.exitCode !== 0) process.exit(res.exitCode || 1);
-  return res.stdout.toString().trim();
+const prompt = (command: string[]) => {
+  const result = Bun.spawnSync(command, { stdin: "inherit", stdout: "pipe", stderr: "inherit" });
+  if (result.exitCode !== 0) process.exit(result.exitCode || 1);
+  return result.stdout.toString().trim();
 };
 
-const configDir = process.env.CONFIG_DIR || join(process.env.HOME!, ".config");
-const repoUrl = process.env.REPO_URL || "https://github.com/albi005/.config.git";
-const hwConfig = process.env.HARDWARE_CONFIG || "/etc/nixos/hardware-configuration.nix";
-const rebuildCmd = (process.env.NIXOS_REBUILD || "sudo nixos-rebuild").split(" ");
+const homeDirectory = process.env.HOME!;
+const configDirectory = join(homeDirectory, ".config");
+const hardwareConfigFile = "/etc/nixos/hardware-configuration.nix";
+if (!existsSync(hardwareConfigFile)) throw new Error(`${hardwareConfigFile} not found`);
 
-if (!existsSync(hwConfig)) {
-  console.error(`Error: ${hwConfig} not found.`);
-  process.exit(1);
+const editorCommand = prompt(["gum", "choose", "--header", "EDITOR=", "hx", "nvim --clean", "nano"]).split(" ");
+
+let hostName = "";
+while (!/^[a-z]([a-z0-9-]*[a-z0-9])?$/.test(hostName)) {
+  if (hostName) console.error(`Invalid hostname: '${hostName}'`);
+  hostName = prompt(["gum", "input", "--prompt", "HOSTNAME=", "--placeholder", "diamond", "--value", hostName]);
 }
 
-const editor = capture(["gum", "choose", "--header", "EDITOR=", "hx", "nvim --clean", "nano"]).split(" ");
+const stagingDirectory = mkdtempSync(join(homeDirectory, ".config.init."));
+process.on("exit", () => rmSync(stagingDirectory, { recursive: true, force: true }));
 
-let hostname = "";
-while (true) {
-  hostname = capture(["gum", "input", "--prompt", "HOSTNAME=", "--placeholder", "e.g. diamond", "--value", hostname]);
-  if (/^[a-z]([a-z0-9-]*[a-z0-9])?$/.test(hostname)) break;
-  console.error(`Invalid hostname '${hostname}' (use lowercase letters, digits, hyphens; start with a letter).`);
+await $`git clone --recurse-submodules https://github.com/albi005/.config.git ${stagingDirectory}`;
+if (existsSync(configDirectory)) renameSync(configDirectory, `${configDirectory}.bak.${Date.now()}`);
+renameSync(stagingDirectory, configDirectory);
+
+const nixosFlakeDirectory = join(configDirectory, "nixos");
+const hostConfigDirectory = join(nixosFlakeDirectory, "hosts", hostName);
+const hostConfigFile = join(hostConfigDirectory, "configuration.nix");
+
+mkdirSync(hostConfigDirectory, { recursive: true });
+copyFileSync(hardwareConfigFile, join(hostConfigDirectory, "hardware-configuration.nix"));
+if (!existsSync(hostConfigFile)) {
+  const templateContent = await Bun.file(join(nixosFlakeDirectory, "template.nix")).text();
+  await Bun.write(hostConfigFile, templateContent.replaceAll("HOSTNAME", hostName));
 }
 
-mkdirSync(dirname(configDir), { recursive: true });
-const tmpConfig = mkdtempSync(join(dirname(configDir), ".config.init."));
-process.on("exit", () => rmSync(tmpConfig, { recursive: true, force: true }));
+runInteractive([...editorCommand, "flake.nix", hostConfigFile], nixosFlakeDirectory);
 
-run(["git", "clone", "--recurse-submodules", repoUrl, tmpConfig]);
+await $`git -C ${nixosFlakeDirectory} add flake.nix ${hostConfigDirectory}`;
+runInteractive(["sudo", "nixos-rebuild", "switch", "--flake", `${nixosFlakeDirectory}#${hostName}`]);
 
-if (existsSync(configDir)) {
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const backup = `${configDir}.bak.${stamp}`;
-  console.log(`Backing up ${configDir} -> ${backup}`);
-  renameSync(configDir, backup);
-}
-renameSync(tmpConfig, configDir);
-
-const nixosDir = join(configDir, "nixos");
-const hostDir = join(nixosDir, "hosts", hostname);
-const hostCfg = join(hostDir, "configuration.nix");
-
-mkdirSync(hostDir, { recursive: true });
-copyFileSync(hwConfig, join(hostDir, "hardware-configuration.nix"));
-
-if (!existsSync(hostCfg)) {
-  const template = await Bun.file(join(nixosDir, "template.nix")).text();
-  await Bun.write(hostCfg, template.replaceAll("HOSTNAME", hostname));
-}
-
-console.log(`Add \`${hostname} = mkHost "${hostname}";\` to nixosConfigurations in flake.nix, then review hosts/${hostname}/configuration.nix.`);
-run([...editor, "flake.nix", hostCfg], nixosDir);
-
-run(["git", "add", "flake.nix", hostDir], nixosDir);
-run([...rebuildCmd, "switch", "--flake", `${nixosDir}#${hostname}`]);
-
-console.log(`
-Switch complete!
-
-Next steps (comin GitOps):
-  comin polls 'origin/main' every 60s and will fail until '${hostname}' is pushed to main.
-  1. Commit and push hosts/${hostname}/ and flake.nix to main, OR
-  2. Pause comin in the meantime with: comin suspend (resume later with: comin resume)
-`);
+console.log(`Done! Push hosts/${hostName}/ + flake.nix to main (or pause comin with: comin suspend).`);
