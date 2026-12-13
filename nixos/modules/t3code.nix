@@ -58,4 +58,25 @@ in
       RestartSec = 5;
     };
   };
+
+  # Keep t3code-desktop in remote-only mode so it doesn't collide with systemd.services.t3code
+  # over ~/.t3/userdata/server-owner.sqlite, while keeping desktop-settings.json writable.
+  home-manager.users.albi =
+    { lib, ... }:
+    {
+      home.activation.t3codeDesktopSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        run ${pkgs.writeShellScript "t3code-desktop-settings" ''
+          set -euo pipefail
+          settings="$HOME/.t3/userdata/desktop-settings.json"
+          mkdir -p "$(dirname "$settings")"
+          tmp="$(mktemp "$(dirname "$settings")/.desktop-settings.XXXXXX")"
+          if [ -f "$settings" ] && ${pkgs.jq}/bin/jq -e . "$settings" >/dev/null 2>&1; then
+            ${pkgs.jq}/bin/jq '.localEnvironmentEnabled = false' "$settings" > "$tmp"
+          else
+            printf '{"localEnvironmentEnabled":false}\n' > "$tmp"
+          fi
+          mv "$tmp" "$settings"
+        ''}
+      '';
+    };
 }
