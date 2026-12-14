@@ -2,10 +2,17 @@
   description = "Albi's nix config";
 
   inputs = {
-    nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixos-2505.url = "github:NixOS/nixpkgs/nixos-25.05";
-    nixos-2511.url = "github:NixOS/nixpkgs/nixos-25.11";
     nixos-2605.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # Still needed for `ags_1`: gjs >= 1.86 / GIRepository 3.0 in 25.11+ breaks
+    # ags_1 at runtime (`Repository.prepend_search_path is not a function`).
+    # Remove once migrated off ags_1 (e.g. to quickshell).
+    nixos-2505.url = "github:NixOS/nixpkgs/nixos-25.05";
+
+    # Used only for custom `packages` below (`modelsim`, `quartus-ii-13_1`,
+    # `kcl-language-server`); not passed to NixOS hosts.
+    nixos-2511.url = "github:NixOS/nixpkgs/nixos-25.11";
 
     # checks for unsaved or uncommitted changes
     git-leave.url = "github:mrnossiom/git-leave";
@@ -16,14 +23,12 @@
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixos-2605";
 
-    # nix-based theming https://nix-community.github.io/stylix/installation.html#nixos
+    # nix-based theming (imported by modules/desktop-min.nix)
+    # https://nix-community.github.io/stylix/installation.html#nixos
     stylix.url = "github:nix-community/stylix/release-26.05";
     stylix.inputs.nixpkgs.follows = "nixos-2605";
 
-    nur.url = "github:nix-community/NUR";
-    nur.inputs.nixpkgs.follows = "nixos-unstable";
-
-    # nix-based neovim distro
+    # nix-based neovim distro (imported only by modules/neovim.nix)
     nvf.url = "github:NotAShelf/nvf";
     nvf.inputs.nixpkgs.follows = "nixos-unstable";
 
@@ -63,60 +68,44 @@
   outputs =
     inputs:
     let
-      mkHost =
-        hostname:
-        inputs.nixos-2605.lib.nixosSystem rec {
-          system = "x86_64-linux";
-          modules = [
-
-            # set up dependency injection for module parameters.
-            # use "inputs", "nixos-unstable", "nixos-2505", etc. in a module's parameter object
-            {
-              _module.args = {
-                inputs = inputs;
-                nixos-unstable = import inputs.nixos-unstable {
-                  system = system;
-                  config = {
-                    allowUnfree = true;
-                    android_sdk.accept_license = true;
-                    permittedInsecurePackages = [ "rider-2026.2.4" ];
-                  };
-                };
-                nixos-2505 = import inputs.nixos-2505 {
-                  system = system;
-                  config = {
-                    allowUnfree = true;
-                    android_sdk.accept_license = true;
-                  };
-                };
-                nixos-2511 = import inputs.nixos-2511 {
-                  system = system;
-                  config = {
-                    allowUnfree = true;
-                    android_sdk.accept_license = true;
-                  };
-                };
-              };
-            }
-
-            # load module defitions
-            inputs.home-manager.nixosModules.home-manager
-            inputs.stylix.nixosModules.stylix
-            inputs.nvf.nixosModules.default
-            inputs.bootvine.nixosModules.default
-            inputs.comin.nixosModules.comin
-
-            # apply host-specific entry-point module
-            ./hosts/${hostname}/configuration.nix
-          ];
-        };
-    in
-    let
       system = "x86_64-linux";
+
+      # Shared package sets evaluated once across all hosts.
+      nixos-unstable = import inputs.nixos-unstable {
+        inherit system;
+        config = {
+          allowUnfree = true;
+          android_sdk.accept_license = true;
+          permittedInsecurePackages = [ "rider-2026.2.4" ];
+        };
+      };
+
+      # Only forced by modules/desktop-min.nix for `ags_1`.
+      nixos-2505 = import inputs.nixos-2505 {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
+      # Only forced when building flake `packages` below.
       pkgs2511 = import inputs.nixos-2511 {
         inherit system;
         config.allowUnfree = true;
       };
+
+      mkHost =
+        hostname:
+        inputs.nixos-2605.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit inputs nixos-unstable nixos-2505;
+          };
+          modules = [
+            inputs.home-manager.nixosModules.home-manager
+            inputs.bootvine.nixosModules.default
+            inputs.comin.nixosModules.comin
+            ./hosts/${hostname}/configuration.nix
+          ];
+        };
     in
     {
       packages.${system} = {

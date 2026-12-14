@@ -23,6 +23,7 @@
 !/wezterm/**
 
 !/.gitignore
+!/AGENTS.md
 !/README.md
 !/initinit.sh
 !/mimeapps.list

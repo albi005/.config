@@ -162,8 +162,8 @@ git push origin HEAD:host/iron
 git push origin :host/iron       # return host to main
 
 # local checkout (fail-safe / uncommitted local edits only; comin never touches ~/.config)
-rb                               # sudo nixos-rebuild switch --flake ~/.config/nixos
-nh os test ~/.config/nixos       # test local changes without touching boot entries
+rb                               # nh os switch (uses programs.nh.flake = ~/.config/nixos)
+rbt                              # nh os test (test local changes without touching boot entries)
 nh os switch ~/.config/nixos -H iron --target-host albi@iron --use-substitutes
 update                           # nix flake update --flake ~/.config/nixos
 ```

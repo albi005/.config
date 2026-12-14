@@ -11,7 +11,7 @@
     ../../modules/dotnet.nix
     ../../modules/dev.nix
     ../../modules/cloudflared.nix
-    # ../../modules/nix-sharing.nix
+    # ../../modules/nix-sharing.nix # disabled: 32 GB/week dorm network limit
     ../../modules/t3code.nix
     ../../modules/android-emulator.nix
     ../../modules/fortnite.nix
@@ -22,10 +22,6 @@
   services.xserver.displayManager.startx.enable = true;
 
   virtualisation.docker.enable = true;
-  # virtualisation.virtualbox.host.enable = true; # disable docker before enabling this
-  # virtualisation.vmware.host.enable = true;
-  # virtualisation.virtualbox.host.enableKvm = true;
-  # virtualisation.virtualbox.host.addNetworkInterface = false;
 
   services.mysql = {
     enable = true;
@@ -78,49 +74,18 @@
   networking.hostName = "netherite";
 
   users.users.albi.packages = with pkgs; [
-    # (callPackage ../../pkgs/modelsim { }) # HDL simulator
-    # (pkgs.callPackage ../../pkgs/quartus-ii-13_1 { }) # FPGA simulator
-    # lens # K8s "IDE"
-    # jetbrains.idea-ultimate
-    nixos-unstable.jetbrains.rider
-    # nixos-unstable.android-studio
-    # nixos-unstable.jetbrains.webstorm
-    # jetbrains.rust-rover
-    # jetbrains.clion
-    # prismlauncher # minecraft launcher
-    # devcontainer # docker based dev envs
-    #cura # https://discourse.nixos.org/t/issue-building-nixos-due-to-sip-package/48702/2
-    # php # authsch
-    # prisma
-    # prisma-engines
+    nixos-unstable.rider
     libreoffice
     moodle-dl
   ];
 
   services.tailscale.useRoutingFeatures = "both";
 
-  services.restic = {
-    server = {
-      enable = true;
-      appendOnly = true;
-      extraFlags = [ "--no-auth" ];
-      listenAddress = "31415";
-    };
-    # backups = {
-    #     local = {
-    #         paths = [
-    #             "/home/albi/secrets/"
-    #             "/var/lib/backup/"
-    #             "/var/lib/couchdb/.shards/"
-    #             "/var/lib/couchdb/shards/"
-    #             "/var/lib/couchdb/*.couch"
-    #             "/var/lib/couchdb/local.ini"
-    #         ];
-    #         repository = "rest:http://netherite:31415/iron";
-    #         passwordFile = "/home/albi/secrets/restic.key";
-    #         initialize = true;
-    #     };
-    # };
+  services.restic.server = {
+    enable = true;
+    appendOnly = true;
+    extraFlags = [ "--no-auth" ];
+    listenAddress = "31415";
   };
 
   services.nginx = {
