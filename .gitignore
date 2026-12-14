@@ -4,6 +4,7 @@
 !*/
 
 # include
+!/.dev/**
 !/ags/**
 !/alacritty/**
 !/albert/**
@@ -23,11 +24,11 @@
 
 !/.gitignore
 !/README.md
-!/init.ts
 !/initinit.sh
 !/mimeapps.list
 
 # exclude
+.dev/node_modules
 .direnv
 JetBrains
 __pycache__

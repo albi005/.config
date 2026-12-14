@@ -1,9 +1,4 @@
-#!/usr/bin/env nix-shell
-/*
-#!nix-shell -i "bun --install=fallback" -p bun git neovim helix nixd nano
-*/
 import { $ } from "bun";
-import { BunRuntime, BunServices } from "@effect/platform-bun";
 import { Effect } from "effect";
 import { Command, Flag, Prompt } from "effect/cli";
 
@@ -50,7 +45,7 @@ const runInteractive = (command: string[], cwd?: string) => {
   if (Bun.spawnSync(command, { cwd, stdio: ["inherit", "inherit", "inherit"] }).exitCode) process.exit(1);
 };
 
-const initCommand = Command.make("init", {
+export const initCommand = Command.make("init", {
   editor: editorFlag,
   hostName: hostNameFlag,
   skipEditor: skipEditorFlag,
@@ -80,9 +75,4 @@ const initCommand = Command.make("init", {
       console.log(`Done! Push hosts/${hostName}/ + flake.nix to main (or run: comin suspend).`);
     }),
   ),
-);
-
-Command.run(initCommand, { version: "1.0.0" }).pipe(
-  Effect.provide(BunServices.layer),
-  BunRuntime.runMain,
 );
