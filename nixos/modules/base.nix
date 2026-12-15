@@ -205,6 +205,8 @@
   services.tailscale.enable = true; # p2p vpn
 
   systemd.services.tailscaled.before = [ "nginx.service" ]; # make nginx wait for tailscale
+  # Allow binding to Tailscale IPs before tailscale0 has assigned them (prevents nginx race on boot/switch)
+  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   networking = {
     networkmanager.enable = true;
