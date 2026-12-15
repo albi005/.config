@@ -226,58 +226,6 @@
       ];
       package = pkgs.postgresql_17_jit;
     };
-    restic = {
-      server = {
-        enable = true;
-        appendOnly = true;
-        extraFlags = [ "--no-auth" ];
-        listenAddress = "31415";
-      };
-      backups = {
-        redstone = {
-          backupPrepareCommand = ''
-            rm -fr /var/lib/backup
-            install -d -m 700 -o root -g root /var/lib/backup
-            cd /var/lib/backup
-
-            ${pkgs.systemd}/bin/systemctl start backup-vaultwarden.service
-
-            mkdir -p dishelps
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/DisHelps/dishelps.db ".backup 'dishelps/dishelps.db'"
-
-            mkdir -p keletikuria
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/KeletiKuria/keletikuria.db ".backup 'keletikuria/keletikuria.db'"
-
-            mkdir -p menza
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/Menza/menza.db ".backup 'menza/menza.db'"
-            cp /home/albi/www/Menza/service-account.json menza/
-
-            mkdir -p startsch
-            ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dump startsch > startsch/startsch.sql
-
-            mkdir -p sus2
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/sus2/pings.db ".backup 'sus2/pings.db'"
-
-            mkdir -p wakapi
-            ${pkgs.sqlite}/bin/sqlite3 /var/lib/wakapi/wakapi_db.db ".backup 'wakapi/wakapi_db.db'"
-            cp /var/lib/wakapi/config.yml wakapi/
-          '';
-
-          paths = [
-            "/home/albi/secrets/"
-            "/var/lib/backup/"
-            "/var/lib/couchdb/.shards/"
-            "/var/lib/couchdb/shards/"
-            "/var/lib/couchdb/*.couch"
-            "/var/lib/couchdb/local.ini"
-          ];
-          repository = "rest:http://redstone:31415/iron";
-          passwordFile = "/home/albi/secrets/restic.key";
-          initialize = true;
-        };
-      };
-    };
-
     nginx = {
       enable = true;
       virtualHosts =
@@ -310,7 +258,63 @@
     };
   };
 
-  services.tailscale.useRoutingFeatures = "server";
+  backups = {
+    server = {
+      enable = true;
+      listenAddress = "100.69.0.2:31415";
+    };
+
+    jobs.redstone = {
+      repository = "rest:http://redstone:31415/iron";
+      sqliteDbs = {
+        "dishelps/dishelps.db" = "/home/albi/www/DisHelps/dishelps.db";
+        "keletikuria/keletikuria.db" = "/home/albi/www/KeletiKuria/keletikuria.db";
+        "menza/menza.db" = "/home/albi/www/Menza/menza.db";
+        "wakapi/wakapi_db.db" = "/var/lib/wakapi/wakapi_db.db";
+        "sus2/pings.db" = {
+          path = "/home/albi/www/sus2/pings.db";
+          optional = true;
+        };
+        "hass/home-assistant_v2.db" = {
+          path = "/var/lib/hass/home-assistant_v2.db";
+          optional = true;
+        };
+      };
+      postgresDbs = [ "startsch" ];
+      extraCopyFiles = {
+        "menza/service-account.json" = "/home/albi/www/Menza/service-account.json";
+        "wakapi/config.yml" = "/var/lib/wakapi/config.yml";
+      };
+      extraCopyDirs = {
+        # /var/lib/matter-server is a symlink to private/matter-server; copy dereferenced
+        "matter-server" = {
+          path = "/var/lib/matter-server";
+          optional = true;
+        };
+      };
+      paths = [
+        "/home/albi/secrets/"
+        "/home/albi/icss/"
+        "/var/lib/hass/"
+        "/var/lib/otbr/"
+      ];
+      exclude = [
+        "/var/lib/hass/home-assistant_v2.db*"
+        "/var/lib/hass/home-assistant.log*"
+        "/var/lib/hass/deps"
+        "/var/lib/hass/tts"
+        "/var/lib/hass/__pycache__"
+      ];
+    };
+  };
+
+  services.tailscale = {
+    useRoutingFeatures = "server";
+    extraSetFlags = [
+      "--advertise-exit-node"
+      "--advertise-routes=192.168.1.0/24"
+    ];
+  };
 
   hardware.bluetooth.enable = true;
   # https://github.com/sweenu/nixfiles/blob/eff799274616b1c9679cf6cb73f4640617b5a0b3/profiles/core/base.nix#L92-L119

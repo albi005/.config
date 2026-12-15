@@ -160,32 +160,21 @@
   environment.systemPackages = [
   ];
 
-  services = {
-    restic = {
-      backups = {
-        netherite = {
-          backupPrepareCommand = ''
-            rm -fr /var/lib/backup
-            install -d -m 700 -o root -g root /var/lib/backup
-            cd /var/lib/backup
-            mkdir -p sus2
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/sus2/pings.db ".backup 'sus2/pings.db'"
-          '';
-          paths = [
-            "/home/albi/secrets/"
-            "/var/lib/backup/"
-          ];
-          repository = "rest:http://netherite:31415/redstone";
-          passwordFile = "/home/albi/secrets/restic.key";
-          initialize = true;
-        };
+  backups = {
+    server = {
+      enable = true;
+      listenAddress = "100.69.0.4:31415";
+    };
+    jobs.netherite = {
+      repository = "rest:http://netherite:31415/redstone";
+      inhibitsSleep = true;
+      sqliteDbs."sus2/pings.db" = {
+        path = "/home/albi/www/sus2/pings.db";
+        optional = true;
       };
-      server = {
-        enable = true;
-        appendOnly = true;
-        extraFlags = [ "--no-auth" ];
-        listenAddress = "31415";
-      };
+      paths = [
+        "/home/albi/secrets/"
+      ];
     };
   };
 
