@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "bun cli.ts",
     "init": "bun cli.ts init",
+    "update": "bun cli.ts update",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

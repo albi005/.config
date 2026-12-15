@@ -10,6 +10,7 @@
 {
   imports = [
     ./comin.nix
+    ./dev-cli.nix
     ./status.nix
     # ./neovim.nix
     ./helix.nix

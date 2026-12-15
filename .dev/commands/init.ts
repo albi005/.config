@@ -1,6 +1,7 @@
 import { $ } from "bun";
 import { Effect } from "effect";
 import { Command, Flag, Prompt } from "effect/cli";
+import { runInteractive } from "../lib/proc.ts";
 
 const editorChoices = ["hx", "nvim --clean", "nano"] as const;
 const hostNamePattern = /^[a-z]([a-z0-9-]*[a-z0-9])?$/;
@@ -40,10 +41,6 @@ const skipRebuildFlag = Flag.Boolean("no-rebuild").pipe(
   Flag.withDescription("Skip running nixos-rebuild switch"),
   Flag.withDefault(false),
 );
-
-const runInteractive = (command: string[], cwd?: string) => {
-  if (Bun.spawnSync(command, { cwd, stdio: ["inherit", "inherit", "inherit"] }).exitCode) process.exit(1);
-};
 
 export const initCommand = Command.make("init", {
   editor: editorFlag,
