@@ -6,7 +6,16 @@
   ...
 }:
 let
-  t3code = inputs.nix-t3code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-nightly;
+  t3code-nightly = inputs.nix-t3code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-nightly;
+  # Workaround: nix-t3code overrides pnpm_12 to 12.26.0 without clearing nixpkgs' patches
+  # (CVE-2026-145650.patch targeting 12.9.0 fails to apply on 12.26.0).
+  t3code = t3code-nightly.override {
+    t3code-unwrapped = t3code-nightly.unwrapped.override {
+      pnpm_12 = nixos-unstable.pnpm_12 // {
+        override = args: (nixos-unstable.pnpm_12.override args).overrideAttrs { patches = [ ]; };
+      };
+    };
+  };
   deepseek-harness = nixos-unstable.deepseek-harness;
 in
 {
