@@ -26,11 +26,13 @@ const flakeInputsArgument = Argument.String("inputs").pipe(
 
 const skipPushFlag = Flag.Boolean("no-push").pipe(
   Flag.withDescription("Commit locally without pushing or triggering comin"),
+  Flag.withoutNegation,
   Flag.withDefault(false),
 );
 
 const skipWatchFlag = Flag.Boolean("no-watch").pipe(
   Flag.withDescription("Skip opening comin watch after triggering fetch"),
+  Flag.withoutNegation,
   Flag.withDefault(false),
 );
 
