@@ -21,5 +21,13 @@
 
       exec ${pkgs.bun}/bin/bun "$dev_dir/cli.ts" "$@"
     '')
+
+    # Lazy-loaded by bash-completion on first `dev <Tab>` (zero shell startup cost,
+    # automatically picks up new subcommands/flags without rebuilding NixOS).
+    (pkgs.writeTextDir "share/bash-completion/completions/dev" ''
+      if command -v dev >/dev/null 2>&1; then
+        eval "$(dev --completions bash 2>/dev/null)"
+      fi
+    '')
   ];
 }

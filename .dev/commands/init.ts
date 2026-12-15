@@ -34,11 +34,13 @@ const hostNameFlag = Flag.String("hostname").pipe(
 
 const skipEditorFlag = Flag.Boolean("no-edit").pipe(
   Flag.withDescription("Skip opening editor before rebuild"),
+  Flag.withoutNegation,
   Flag.withDefault(false),
 );
 
 const skipRebuildFlag = Flag.Boolean("no-rebuild").pipe(
   Flag.withDescription("Skip running nixos-rebuild switch"),
+  Flag.withoutNegation,
   Flag.withDefault(false),
 );
 
