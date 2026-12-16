@@ -14,7 +14,7 @@
   ];
 
   # Tighter GC for water's 128 GB NixOS partition.
-  nix.gc.options = "--delete-older-than 7d";
+  programs.nh.clean.extraArgs = "--keep 3 --keep-since 7d";
   nix.settings.min-free = 5 * 1024 * 1024 * 1024;
   nix.settings.max-free = 12 * 1024 * 1024 * 1024;
   boot.loader.systemd-boot.configurationLimit = 5;

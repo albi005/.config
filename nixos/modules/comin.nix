@@ -48,4 +48,16 @@
       deployment_any_capacity = 5;
     };
   };
+
+  # Avoid Nix's GC/eval temproot race where GC deletes a .drv mid-evaluation
+  # and leaves comin stuck on a failed eval until the next commit or restart.
+  systemd.services.nh-clean =
+    lib.mkIf (config.services.comin.enable && config.programs.nh.clean.enable)
+      {
+        conflicts = [ "comin.service" ];
+        unitConfig = {
+          OnSuccess = "comin.service";
+          OnFailure = "comin.service";
+        };
+      };
 }

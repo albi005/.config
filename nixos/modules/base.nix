@@ -19,6 +19,11 @@
   programs.nh = {
     enable = true;
     flake = "/home/albi/.config/nixos";
+    clean = {
+      enable = true;
+      dates = lib.mkDefault "Mon *-*-* 04:11:00";
+      extraArgs = lib.mkDefault "--keep 5 --keep-since 14d";
+    };
   };
 
   # fancy UI showing what's happening at boot instead of boring logs
@@ -43,12 +48,6 @@
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI="
       ];
-    };
-    gc = {
-      automatic = true;
-      dates = lib.mkDefault "04:11";
-      options = lib.mkDefault "--delete-older-than 14d";
-      persistent = lib.mkDefault true;
     };
   };
 
