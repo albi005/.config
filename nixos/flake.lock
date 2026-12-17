@@ -3,11 +3,11 @@
     "alb1": {
       "flake": false,
       "locked": {
-        "lastModified": 1786913693,
-        "narHash": "sha256-Shi4ew1zYlkuv5ohXiqOvu34c9SF4ujP4EuTQIgvgQY=",
+        "lastModified": 1797511030,
+        "narHash": "sha256-0dbrvWZVAO1G1yz3lDWbPAzkKA4wxkB8prBJ7xO4FI4=",
         "owner": "albi005",
         "repo": "alb1.hu",
-        "rev": "3beafaca860db4d504410c67ca2d20c72b037bf7",
+        "rev": "7969654b234f4d5adfe2bf77612e95ea44e1c6b3",
         "type": "github"
       },
       "original": {
