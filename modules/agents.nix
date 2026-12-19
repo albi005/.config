@@ -2,7 +2,7 @@
 # Imported by desktop.nix (redstone, netherite, water) — never on servers (iron, slime).
 #
 # The skills themselves live in a separate private repo (albi005/agent-skills)
-# so personal/private context never lands in public albi005/.config.
+# so personal/private context never lands in public albi005/infra.
 # Nix manages everything else: auto-cloning, boot/resume sync, peer sync CLI,
 # Antigravity skills.json, and harness symlinks.
 {

@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import { $ } from "bun";
 import { Effect } from "effect";
 import { Command, Flag, Prompt } from "effect/cli";
@@ -50,27 +51,33 @@ export const initCommand = Command.make("init", {
   skipEditor: skipEditorFlag,
   skipRebuild: skipRebuildFlag,
 }).pipe(
-  Command.withDescription("Initialize a NixOS host from albi005/.config"),
+  Command.withDescription("Initialize a NixOS host from albi005/infra"),
   Command.withHandler(({ editor, hostName, skipEditor, skipRebuild }) =>
     Effect.promise(async () => {
-      const configDirectory = `${process.env.HOME}/.config`;
-      const nixosFlakeDirectory = `${configDirectory}/nixos`;
-      const hostConfigDirectory = `${nixosFlakeDirectory}/hosts/${hostName}`;
+      const repoDirectory = process.env.INFRA_DIR || `${process.env.HOME}/src/infra`;
+      const configDirectory = process.env.XDG_CONFIG_HOME || `${process.env.HOME}/.config`;
+      const hostConfigDirectory = `${repoDirectory}/hosts/${hostName}`;
       const hostConfigFile = `${hostConfigDirectory}/configuration.nix`;
 
+      await $`mkdir -p ${dirname(repoDirectory)}`;
+      await $`rm -rf ${repoDirectory}`;
+      await $`git clone --recurse-submodules https://github.com/albi005/infra.git ${repoDirectory}`;
+
+      await $`mkdir -p ${dirname(configDirectory)}`;
       await $`rm -rf ${configDirectory}`;
-      await $`git clone --recurse-submodules https://github.com/albi005/.config.git ${configDirectory}`;
+      await $`ln -s ${repoDirectory}/xdg-config-home ${configDirectory}`;
+
       await $`mkdir -p ${hostConfigDirectory}`;
       await $`cp /etc/nixos/hardware-configuration.nix ${hostConfigDirectory}/`;
 
       if (!(await Bun.file(hostConfigFile).exists())) {
-        const templateContent = await Bun.file(`${nixosFlakeDirectory}/template.nix`).text();
+        const templateContent = await Bun.file(`${repoDirectory}/hosts/template.nix`).text();
         await Bun.write(hostConfigFile, templateContent.replaceAll("HOSTNAME", hostName));
       }
 
-      if (!skipEditor) runInteractive([...editor.split(" "), "flake.nix", hostConfigFile], nixosFlakeDirectory);
-      await $`git -C ${nixosFlakeDirectory} add .`;
-      if (!skipRebuild) runInteractive(["sudo", "nixos-rebuild", "switch", "--flake", `${nixosFlakeDirectory}#${hostName}`]);
+      if (!skipEditor) runInteractive([...editor.split(" "), "flake.nix", hostConfigFile], repoDirectory);
+      await $`git -C ${repoDirectory} add .`;
+      if (!skipRebuild) runInteractive(["sudo", "nixos-rebuild", "switch", "--flake", `${repoDirectory}#${hostName}`]);
       console.log(`Done! Push hosts/${hostName}/ + flake.nix to main (or run: comin suspend).`);
     }),
   ),

@@ -8,6 +8,6 @@
   # Don't run missed GC jobs immediately at boot on servers.
   systemd.timers.nh-clean.timerConfig.Persistent = lib.mkForce false;
 
-  # Allow root to inspect the local dotfiles git checkout if needed.
-  programs.git.config.safe.directory = "/home/albi/.config";
+  # Allow root to inspect the local infra git checkout if needed.
+  programs.git.config.safe.directory = "/home/albi/src/infra";
 }

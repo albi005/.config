@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { $ } from "bun";
 import { Effect } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -50,36 +51,35 @@ export const updateCommand = Command.make("update", {
   Command.withDescription("Update NixOS flake inputs, commit, push, fetch, and watch comin"),
   Command.withHandler(({ inputs, skipPush, skipWatch, dryRun }) =>
     Effect.promise(async () => {
-      const configDirectory = process.env.XDG_CONFIG_HOME || `${process.env.HOME}/.config`;
-      const nixosFlakeDirectory = `${configDirectory}/nixos`;
-      const flakeLockFile = `${nixosFlakeDirectory}/flake.lock`;
+      const repoDirectory = process.env.INFRA_DIR || resolve(import.meta.dir, "../..");
+      const flakeLockFile = `${repoDirectory}/flake.lock`;
 
       if (!(await Bun.file(flakeLockFile).exists())) {
         console.error(`Error: ${flakeLockFile} not found.`);
         process.exit(1);
       }
 
-      const currentBranch = (await $`git -C ${configDirectory} branch --show-current`.text()).trim();
+      const currentBranch = (await $`git -C ${repoDirectory} branch --show-current`.text()).trim();
       if (currentBranch !== "main") {
-        console.error(`Refusing to update: ${configDirectory} is on '${currentBranch || "detached HEAD"}', expected 'main'.`);
+        console.error(`Refusing to update: ${repoDirectory} is on '${currentBranch || "detached HEAD"}', expected 'main'.`);
         process.exit(1);
       }
 
-      const flakeLockStatus = (await $`git -C ${configDirectory} status --porcelain -- nixos/flake.lock`.text()).trim();
+      const flakeLockStatus = (await $`git -C ${repoDirectory} status --porcelain -- flake.lock`.text()).trim();
       if (flakeLockStatus) {
-        console.error("Refusing to update: nixos/flake.lock already has uncommitted changes.");
+        console.error("Refusing to update: flake.lock already has uncommitted changes.");
         process.exit(1);
       }
 
       const commitMessage = inputs.length > 0 ? `Update ${inputs.join(" ")}` : "Update flake.lock";
-      const updateCommandArgs = ["nix", "flake", "update", "--flake", nixosFlakeDirectory, ...inputs];
+      const updateCommandArgs = ["nix", "flake", "update", "--flake", repoDirectory, ...inputs];
 
       if (dryRun) {
         console.log("Dry run — planned steps:");
         console.log(`  1. ${updateCommandArgs.join(" ")}`);
-        console.log(`  2. git -C ${configDirectory} commit --only -m "${commitMessage}" -- nixos/flake.lock`);
+        console.log(`  2. git -C ${repoDirectory} commit --only -m "${commitMessage}" -- flake.lock`);
         if (!skipPush) {
-          console.log(`  3. git -C ${configDirectory} push origin main`);
+          console.log(`  3. git -C ${repoDirectory} push origin main`);
           console.log("  4. comin fetch");
           if (!skipWatch) console.log("  5. comin watch");
         }
@@ -89,9 +89,9 @@ export const updateCommand = Command.make("update", {
       const revisionsBefore = await readInputRevisions(flakeLockFile);
       runInteractive(updateCommandArgs);
 
-      const lockDiff = await $`git -C ${configDirectory} diff --quiet -- nixos/flake.lock`.nothrow();
+      const lockDiff = await $`git -C ${repoDirectory} diff --quiet -- flake.lock`.nothrow();
       if (lockDiff.exitCode === 0) {
-        console.log("Already up to date (nixos/flake.lock unchanged).");
+        console.log("Already up to date (flake.lock unchanged).");
         return;
       }
 
@@ -100,15 +100,15 @@ export const updateCommand = Command.make("update", {
         .filter((inputName) => revisionsBefore[inputName] !== revisionsAfter[inputName])
         .map((inputName) => `  - ${inputName}: ${revisionsBefore[inputName] ?? "new"} -> ${revisionsAfter[inputName]}`);
 
-      console.log(changedLines.length > 0 ? `\nUpdated inputs:\n${changedLines.join("\n")}\n` : "\nUpdated transitive inputs in nixos/flake.lock.\n");
+      console.log(changedLines.length > 0 ? `\nUpdated inputs:\n${changedLines.join("\n")}\n` : "\nUpdated transitive inputs in flake.lock.\n");
 
-      await $`git -C ${configDirectory} commit --only -m ${commitMessage} -- nixos/flake.lock`;
+      await $`git -C ${repoDirectory} commit --only -m ${commitMessage} -- flake.lock`;
       if (skipPush) {
         console.log("Committed locally (--no-push).");
         return;
       }
 
-      runInteractive(["git", "-C", configDirectory, "push", "origin", "main"]);
+      runInteractive(["git", "-C", repoDirectory, "push", "origin", "main"]);
       runInteractive(["comin", "fetch"]);
 
       if (skipWatch) return;
