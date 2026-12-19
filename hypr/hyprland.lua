@@ -20,7 +20,7 @@ hl.env('WLR_NO_HARDWARE_CURSORS', '1')
 hl.on('hyprland.start', function()
     hl.exec_cmd'ags'
     hl.exec_cmd'albert'
-    hl.exec_cmd'hyprpaper'
+    -- hyprpaper, hypridle, and hyprsunset are managed by Home Manager systemd user services
     hl.exec_cmd'lxqt-policykit-agent'
     hl.exec_cmd'wl-paste --watch cliphist store'
 end)
@@ -180,6 +180,14 @@ hl.window_rule{
     decorate = false,
     no_blur = true,
 }
+hl.window_rule{
+    name = 'imgopt',
+    match = {
+        class = '^(imgopt|hu\\.alb1\\.imgopt)$',
+    },
+    float = true,
+    center = true,
+}
 
 -- disable padding for workspaces with a single tiled window
 hl.workspace_rule{
@@ -269,6 +277,12 @@ hl.bind('SUPER + A', hl.dsp.exec_cmd'pkill ags; ags')
 hl.bind('SUPER + S', hl.dsp.exec_cmd'jetbrains-toolbox')
 hl.bind('SUPER + SHIFT + C', hl.dsp.exec_cmd'hyprpicker -a')
 hl.bind('SUPER + Z', hl.dsp.exec_cmd'qalculate-qt')
+hl.bind('SUPER + Escape', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
+hl.bind('XF86ScreenSaver', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
+hl.bind('SUPER + N', hl.dsp.exec_cmd'nightlight toggle')
+hl.bind('SUPER + SHIFT + N', hl.dsp.exec_cmd'nightlight cycle')
+hl.bind('SUPER + I', hl.dsp.exec_cmd'imgopt')
+hl.bind('SUPER + SHIFT + I', hl.dsp.exec_cmd'imgopt --capture')
 
 hl.bind('SUPER + T', hl.dsp.focus{ workspace = 'name:T' })
 hl.workspace_rule{
@@ -327,7 +341,9 @@ hl.bind('SUPER + SHIFT + 8', hl.dsp.window.move{ workspace = 8 })
 hl.bind('SUPER + SHIFT + 9', hl.dsp.window.move{ workspace = 9 })
 hl.bind('SUPER + SHIFT + 0', hl.dsp.window.move{ workspace = 10 })
 hl.bind('SUPER + SHIFT + T', hl.dsp.window.move{ workspace = 'name:T' })
+hl.bind('SUPER + SHIFT + M', hl.dsp.window.move{ workspace = 'name:M' })
 hl.bind('SUPER + SHIFT + O', hl.dsp.window.move{ workspace = 'name:O' })
+hl.bind('SUPER + SHIFT + B', hl.dsp.window.move{ workspace = 'name:B' })
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind('SUPER + mouse_down', hl.dsp.focus{ workspace = 'e+1' })
@@ -341,7 +357,12 @@ hl.bind('SUPER + mouse:273', hl.dsp.window.resize())
 -- https://www.reddit.com/r/hyprland/comments/1707yb8/comment/k3j8jgn
 -- l -> do stuff even when locked
 -- e -> repeats when key is held
+hl.bind('XF86AudioRaiseVolume', hl.dsp.exec_cmd'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+', { locked = true, repeating = true })
+hl.bind('XF86AudioLowerVolume', hl.dsp.exec_cmd'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-', { locked = true, repeating = true })
 hl.bind('XF86AudioMute', hl.dsp.exec_cmd'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle', { locked = true })
+hl.bind('XF86AudioMicMute', hl.dsp.exec_cmd'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle', { locked = true })
+hl.bind('XF86MonBrightnessUp', hl.dsp.exec_cmd'brightnessctl set 5%+', { locked = true, repeating = true })
+hl.bind('XF86MonBrightnessDown', hl.dsp.exec_cmd'brightnessctl set 5%-', { locked = true, repeating = true })
 hl.bind('XF86AudioPlay', hl.dsp.exec_cmd'playerctl play-pause', { locked = true })
 hl.bind('XF86AudioNext', hl.dsp.exec_cmd'playerctl next', { locked = true })
 hl.bind('XF86AudioPrev', hl.dsp.exec_cmd'playerctl previous', { locked = true })

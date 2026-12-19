@@ -13,6 +13,7 @@ in
 {
   imports = [
     ./agents.nix
+    ./hypr-extras.nix
   ];
 
   hardware.bluetooth.enable = true; # use with bluetuith
