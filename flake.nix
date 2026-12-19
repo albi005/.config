@@ -1,5 +1,5 @@
 {
-  description = "Albi's nix config";
+  description = "Albi's infra & NixOS config";
 
   inputs = {
     nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";

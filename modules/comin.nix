@@ -15,12 +15,11 @@
   services.comin = {
     enable = lib.mkDefault true;
     hostname = config.networking.hostName;
-    repositorySubdir = "nixos";
 
     remotes = [
       {
         name = "origin";
-        url = "https://github.com/albi005/.config.git";
+        url = "https://github.com/albi005/infra.git";
         # Disable automatic polling on `water` (unreliable connection / laptop);
         # trigger manually with `comin fetch` (`gf`).
         poller.period = if config.networking.hostName == "water" then 0 else 60;

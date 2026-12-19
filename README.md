@@ -1,4 +1,16 @@
-# `/home/albi/.config/`
+# `albi005/infra`
+
+Personal NixOS fleet configuration and dotfiles, checked out at `~/src/infra` with `~/.config` symlinked to `~/src/infra/xdg-config-home`.
+
+## Layout
+
+- `flake.nix` / `flake.lock` — NixOS flake entrypoint
+- `hosts/` — per-machine entrypoints (`iron`, `netherite`, `redstone`, `slime`, `water`) and `template.nix`
+- `modules/` — shared NixOS & Home Manager modules
+- `pkgs/` — custom Nix packages
+- `xdg-config-home/` — dotfiles symlinked to `~/.config`
+- `scripts/` — standalone reproducible helper scripts
+- `.dev/` — Bun + Effect CLI (`dev init`, `dev update`)
 
 ## Install
 1. [Install NixOS](https://nixos.org/download.html#download-nixos)
@@ -130,10 +142,13 @@ gv select last selection
 ## Bookmarks
 
 - https://github.com/hyprland-community/awesome-hyprland
+- https://search.nixos.org/options
+- https://home-manager-options.extranix.com/
+- https://nixos.wiki/wiki/Storage_optimization
 
 ## Deploy
 
-Machines deploy themselves from GitHub via [`comin`](https://github.com/nlewo/comin) (pull-based GitOps). Dotfiles in `~/.config` stay a manual git checkout (`git pull`) so Hyprland, Helix, etc. hot-reload immediately.
+Machines deploy themselves from GitHub via [`comin`](https://github.com/nlewo/comin) (pull-based GitOps). The local checkout lives at `~/src/infra`, with `~/.config` symlinked to `~/src/infra/xdg-config-home` so Hyprland, Helix, etc. hot-reload immediately on `git pull`.
 
 ### How it works
 
@@ -145,12 +160,15 @@ Machines deploy themselves from GitHub via [`comin`](https://github.com/nlewo/co
 ### Cheat sheet
 
 ```sh
-# comin (aliases: gs = comin status, gf = comin fetch)
+# comin (aliases: gs = comin status, gf = comin fetch, cw = comin watch)
 gs                               # check fetcher / builder / deployer state
 gf                               # trigger a fetch & deploy now (required on water)
 comin deployment list            # list recent deployments and boot entries
 comin suspend && comin resume    # pause / resume automatic deploys
-comin list --flake-url ./nixos   # list hosts defined in the flake
+comin list --flake-url .         # list hosts defined in the flake
+
+# update flake inputs, commit, push, fetch, and watch comin
+dev update                       # update all inputs (or `dev update nixos-unstable ...`)
 
 # interactive app / flake-input deploy from a desktop (redstone / netherite)
 # picks flake input(s) with gum, updates flake.lock in a temp clone, opens a PR,
@@ -161,16 +179,16 @@ deploy                           # interactive picker (or `deploy alb1` to skip 
 git push origin HEAD:host/iron
 git push origin :host/iron       # return host to main
 
-# local checkout (fail-safe / uncommitted local edits only; comin never touches ~/.config)
-rb                               # sudo nixos-rebuild switch --flake ~/.config/nixos
-nh os test ~/.config/nixos       # test local changes without touching boot entries
-nh os switch ~/.config/nixos -H iron --target-host albi@iron --use-substitutes
-update                           # nix flake update --flake ~/.config/nixos
+# local checkout (fail-safe / uncommitted local edits only; comin never touches ~/src/infra)
+rb                               # sudo nixos-rebuild switch --flake ~/src/infra
+nh os test ~/src/infra           # test local changes without touching boot entries
+nh os switch ~/src/infra -H iron --target-host albi@iron --use-substitutes
+update                           # nix flake update --flake ~/src/infra
 ```
 
 ### Adding a new app
 
-1. **Pin it in `nixos/flake.nix`** as a flake input, then run `nix flake lock ./nixos`:
+1. **Pin it in `flake.nix`** as a flake input, then run `nix flake lock`:
    ```nix
    # If the app repo has its own flake.nix (preferred):
    myapp.url = "github:albi005/myapp";
@@ -179,5 +197,5 @@ update                           # nix flake update --flake ~/.config/nixos
    # Or source-only (build it in this repo instead):
    myapp = { url = "github:albi005/myapp"; flake = false; };
    ```
-2. **Add a single host module** `nixos/hosts/<host>/<app>.nix` (see `nixos/hosts/iron/alb1.nix`) defining the package/service and system user, and import it from `nixos/hosts/<host>/configuration.nix`.
+2. **Add a single host module** `hosts/<host>/<app>.nix` (see `hosts/iron/alb1.nix`) defining the package/service and system user, and import it from `hosts/<host>/configuration.nix`.
 3. **Deploy updates** after pushing to the app repo by running `deploy` (or `deploy myapp`) from a desktop — it bumps `flake.lock`, opens a PR, pre-builds & copies to `iron`, merges, and triggers `comin`.

@@ -4,7 +4,7 @@
     (pkgs.writeShellScriptBin "dev" ''
       set -euo pipefail
 
-      dev_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/.dev"
+      dev_dir="''${INFRA_DIR:-$HOME/src/infra}/.dev"
       lock_file="$dev_dir/bun.lock"
       stamp_file="$dev_dir/node_modules/.lock-hash"
 

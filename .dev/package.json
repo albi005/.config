@@ -1,5 +1,5 @@
 {
-  "name": "config-dev",
+  "name": "infra-dev",
   "private": true,
   "type": "module",
   "scripts": {

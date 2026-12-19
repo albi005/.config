@@ -1,0 +1,44 @@
+# Whitelist only tracked dotfiles here, since ~/.config is symlinked to this directory
+# and apps write untracked state/cache directories alongside them.
+# Un-ignoring specific directories (instead of `!*/`) avoids traversing ignored app dirs.
+
+*
+
+# include
+!/.gitignore
+!/ags/
+!/ags/**
+!/alacritty/
+!/alacritty/**
+!/albert/
+!/albert/**
+!/clipcat/
+!/clipcat/**
+!/eww/
+!/eww/**
+!/git/
+!/git/**
+!/helix/
+!/helix/**
+!/hypr/
+!/hypr/**
+!/ideavim/
+!/ideavim/**
+!/kitty/
+!/kitty/**
+!/nvim/
+!/nvim/**
+!/rofi/
+!/rofi/**
+!/waybar/
+!/waybar/**
+!/wezterm/
+!/wezterm/**
+!/mimeapps.list
+
+# exclude (generated/runtime files inside whitelisted directories)
+ags/README.md
+ags/types
+albert/config.lock
+hypr/host.lua
+hypr/hyprpaper.conf
