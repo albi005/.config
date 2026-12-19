@@ -3,7 +3,7 @@
 
 # Lists all mimeapps.list files that are checked by xdg-mime and xdg-open
 # Paths that exist are written to stdout, while those that don't are written to stderr
-# nvim $(python3 ~/.config/scripts/list-mimeapps-lists.py)
+# nvim $(python3 ~/src/infra/scripts/list-mimeapps-lists.py)
 
 # Based on $(which xdg-mime) defapp_generic()
 # https://specifications.freedesktop.org/mime-apps-spec/mime-apps-spec-latest.html

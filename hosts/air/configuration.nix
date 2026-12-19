@@ -15,8 +15,8 @@ in
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
 # Use a custom configuration.nix location.
-# $ darwin-rebuild switch -I darwin-config=$HOME/.config/nixos/hosts/air/configuration.nix
-    environment.darwinConfig = "$HOME/.config/nixos/hosts/air/configuration.nix";
+# $ darwin-rebuild switch -I darwin-config=$HOME/src/infra/hosts/air/configuration.nix
+    environment.darwinConfig = "$HOME/src/infra/hosts/air/configuration.nix";
 
     users.users.dishelps = {
         name = "dishelps";

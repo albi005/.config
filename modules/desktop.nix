@@ -155,11 +155,11 @@ in
       last_input_file="$state_dir/last-input"
       last_hosts_file="$state_dir/last-hosts"
 
-      tmp="$(mktemp -d -t deploy-config-XXXXXX)"
+      tmp="$(mktemp -d -t deploy-infra-XXXXXX)"
       trap 'rm -rf "$tmp"' EXIT
 
-      echo "Cloning albi005/.config (main)..."
-      "$git" clone --quiet --depth=1 --branch main https://github.com/albi005/.config.git "$tmp"
+      echo "Cloning albi005/infra (main)..."
+      "$git" clone --quiet --depth=1 --branch main https://github.com/albi005/infra.git "$tmp"
       cd "$tmp"
 
       if [[ $# -gt 0 ]]; then
@@ -179,7 +179,7 @@ in
           else
             $keys
           end | .[]
-        ' nixos/flake.lock)
+        ' flake.lock)
 
         selected="$("$gum" filter --height=20 \
           --header "Select flake input to update (type to search, Enter to pick)" \
@@ -194,12 +194,12 @@ in
 
       printf '%s\n' "''${inputs[0]}" > "$last_input_file"
 
-      old_lock="$(cat nixos/flake.lock)"
+      old_lock="$(cat flake.lock)"
       echo "Updating flake input(s): ''${inputs[*]}..."
-      "$nix" flake update --flake ./nixos "''${inputs[@]}"
+      "$nix" flake update --flake . "''${inputs[@]}"
 
-      if "$git" diff --quiet nixos/flake.lock; then
-        echo "Already up to date (nixos/flake.lock unchanged)."
+      if "$git" diff --quiet flake.lock; then
+        echo "Already up to date (flake.lock unchanged)."
         exit 0
       fi
 
@@ -207,7 +207,7 @@ in
       summary=""
       for inp in "''${inputs[@]}"; do
         old_rev="$(printf '%s' "$old_lock" | "$jq" -r --arg k "$inp" '.nodes[.nodes.root.inputs[$k]].locked | (.rev // .narHash // "?")' | cut -c1-7)"
-        new_rev="$("$jq" -r --arg k "$inp" '.nodes[.nodes.root.inputs[$k]].locked | (.rev // .narHash // "?")' nixos/flake.lock | cut -c1-7)"
+        new_rev="$("$jq" -r --arg k "$inp" '.nodes[.nodes.root.inputs[$k]].locked | (.rev // .narHash // "?")' flake.lock | cut -c1-7)"
         if [[ "$old_rev" != "$new_rev" ]]; then
           summary+="- \`$inp\`: \`$old_rev\` -> \`$new_rev\`"$'\n'
         fi
@@ -220,7 +220,7 @@ in
       title="Update ''${inputs[*]}"
 
       "$git" checkout -q -b "$branch"
-      "$git" add nixos/flake.lock
+      "$git" add flake.lock
       "$git" commit -q -m "$title"
       "$git" push -q -u origin "$branch"
 
@@ -253,7 +253,7 @@ in
 
       for host in "''${prebuild_hosts[@]}"; do
         echo "Building nixosConfigurations.$host..."
-        out="$("$nix" build --no-link --print-out-paths "./nixos#nixosConfigurations.$host.config.system.build.toplevel")"
+        out="$("$nix" build --no-link --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")"
         if [[ "$host" != "$local_host" ]]; then
           echo "Copying closure to $host..."
           "$nix" copy --to "ssh://albi@$host" --substitute-on-destination "$out"

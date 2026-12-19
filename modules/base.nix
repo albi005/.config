@@ -19,7 +19,7 @@
 
   programs.nh = {
     enable = true;
-    flake = "/home/albi/.config/nixos";
+    flake = "/home/albi/src/infra";
     clean = {
       enable = true;
       dates = lib.mkDefault "Mon *-*-* 04:11:00";
@@ -288,15 +288,15 @@
             c = "clear";
             c-bash = "nvim ~/.profile && source ~/.profile";
             c-hyprland = "PREV_PWD=$PWD; cd ~/.config/hypr; nvim hyprland.conf; cd $PREV_PWD";
-            c-nix = "PREV_PWD=$PWD; cd ~/.config/nixos; v; cd $PREV_PWD";
-            c-scripts = "PREV_PWD=$PWD; cd ~/.config/scripts; v; cd $PREV_PWD";
+            c-nix = "PREV_PWD=$PWD; cd ~/src/infra; v; cd $PREV_PWD";
+            c-scripts = "PREV_PWD=$PWD; cd ~/src/infra/scripts; v; cd $PREV_PWD";
             c-vim = "PREV_PWD=$PWD; cd ~/.config/nvim; v; cd $PREV_PWD";
-            cfg = "cd ~/.config";
+            cfg = "cd ~/src/infra";
             cl = "c && l";
             colors = "curl -s https://gist.githubusercontent.com/grhbit/db6c5654fa976be33808b8b33a6eb861/raw/1875ff9b84a014214d0ce9d922654bb34001198e/24-bit-color.sh | bash";
             cw = "comin watch";
             dw = "dotnet watch --non-interactive";
-            e = "python3 $HOME/.config/scripts/print-env.py";
+            e = "python3 $HOME/src/infra/scripts/print-env.py";
             ed = "nvim";
             f = "fastfetch";
             fn = "fortnite";
@@ -309,7 +309,7 @@
             nano = "nvim";
             p = "${pkgs.mpv}/bin/mpv ${sounds.pipe} --volume=40 --no-terminal >/dev/null 2>&1 & disown";
             ports = "sudo ${pkgs.unixtools.netstat}/bin/netstat -tulpn";
-            rb = "sudo nixos-rebuild switch --flake /home/albi/.config/nixos"; # rebuild desktop; use versions from lock file
+            rb = "sudo nixos-rebuild switch --flake /home/albi/src/infra"; # rebuild desktop; use versions from lock file
             rbs = "rb --recreate-lock-file --no-write-lock-file"; # rebuild server; use latest version of everything without updating the lock file
             rsync = "rsync --progress";
             st = "systemctl-tui";
@@ -317,7 +317,7 @@
             td = "tree --depth";
             tree = "l --tree --group-directories-first";
             try = "nix-shell -p";
-            update = "nix flake update --flake /home/albi/.config/nixos";
+            update = "nix flake update --flake /home/albi/src/infra";
             v = "nvim .";
           };
 
