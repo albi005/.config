@@ -42,6 +42,10 @@
     nix-t3code.url = "github:limwa/nix-t3code";
     nix-t3code.inputs.nixpkgs.follows = "nixos-unstable";
 
+    # OpenAI Codex CLI (prebuilt native binary, hourly updates)
+    codex.url = "github:sadjow/codex-cli-nix";
+    codex.inputs.nixpkgs.follows = "nixos-unstable";
+
     # fancy UI showing what's happening at boot instead of just boring logs
     bootvine.url = "git+https://codeberg.org/wvhulle/bootvine";
     bootvine.inputs.nixpkgs.follows = "nixos-unstable";
