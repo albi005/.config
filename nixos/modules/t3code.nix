@@ -17,12 +17,13 @@ let
     };
   };
   deepseek-harness = nixos-unstable.deepseek-harness;
+  codex = inputs.codex.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   environment.systemPackages = [
     t3code # `t3 pair`
     deepseek-harness # `dsh web`
-    nixos-unstable.codex # `codex login`
+    codex # `codex login`
   ];
 
   services.tailscale.extraSetFlags = [ "--operator=albi" ];
@@ -43,7 +44,7 @@ in
     path = [
       config.services.tailscale.package
       deepseek-harness
-      nixos-unstable.codex
+      codex
       pkgs.nodejs
       pkgs.procps
     ];
