@@ -95,7 +95,7 @@
       inputs.git-leave.packages."${pkgs.stdenv.hostPlatform.system}".default # searches for uncommited/unpushed git changes
       pkgs.bat # cat/less with highlighting
       pkgs.bottom # task manager, `btm`
-      pkgs.bun # js but based and fast af
+      nixos-unstable.bun # js but based and fast af
       pkgs.calc # short for calculator
       pkgs.cargo # rust package manager/build system
       pkgs.cloc # Count Lines Of Code
