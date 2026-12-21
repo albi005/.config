@@ -26,8 +26,7 @@ in
     nixos-unstable.antigravity-cli # `agy login`, `agy usage --json`
   ];
 
-  services.tailscale.extraSetFlags = [ "--operator=albi" ];
-
+  # `--operator=albi` is set globally in modules/base.nix (enabling tailscaled-set.service).
   systemd.services.t3code = {
     description = "T3 Code server";
     wantedBy = [ "multi-user.target" ];

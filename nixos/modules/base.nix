@@ -201,7 +201,12 @@
   programs.git.enable = true;
   programs.nix-ld.enable = true; # enables running dynamic binaries that haven't been patched for nixos
   programs.nix-ld.package = pkgs.nix-ld;
-  services.tailscale.enable = true; # p2p vpn
+  services.tailscale = {
+    enable = true; # p2p vpn
+    openFirewall = true; # allow inbound direct P2P (e.g. IPv6 / hard-NAT peers); WireGuard silently drops unauthenticated UDP
+    useRoutingFeatures = lib.mkDefault "client";
+    extraSetFlags = [ "--operator=albi" ];
+  };
 
   systemd.services.tailscaled.before = [ "nginx.service" ]; # make nginx wait for tailscale
   # Allow binding to Tailscale IPs before tailscale0 has assigned them (prevents nginx race on boot/switch)
