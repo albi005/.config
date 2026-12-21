@@ -226,54 +226,85 @@
       ];
       package = pkgs.postgresql_17_jit;
     };
+    postgresqlBackup = {
+      enable = true;
+      backupAll = true;
+      compression = "none"; # restic compresses & deduplicates plain SQL better than gzip
+      startAt = "*-*-* 23:45:00";
+    };
     restic = {
       server = {
         enable = true;
         appendOnly = true;
         extraFlags = [ "--no-auth" ];
-        listenAddress = "31415";
+        listenAddress = "100.69.0.2:31415";
       };
       backups = {
         redstone = {
           backupPrepareCommand = ''
-            rm -fr /var/lib/backup
+            #!${pkgs.bash}/bin/bash
+            set -euo pipefail
+            umask 077
+
+            rm -rf /var/lib/backup
             install -d -m 700 -o root -g root /var/lib/backup
             cd /var/lib/backup
 
-            ${pkgs.systemd}/bin/systemctl start backup-vaultwarden.service
+            backup_sqlite() {
+              local src="$1" dest="$2"
+              install -d -m 700 "$(dirname "$dest")"
+              ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$src" ".backup '$dest'"
+            }
 
-            mkdir -p dishelps
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/DisHelps/dishelps.db ".backup 'dishelps/dishelps.db'"
+            backup_sqlite /home/albi/www/DisHelps/dishelps.db dishelps/dishelps.db
+            backup_sqlite /home/albi/www/KeletiKuria/keletikuria.db keletikuria/keletikuria.db
+            backup_sqlite /home/albi/www/Menza/menza.db menza/menza.db
+            cp -p /home/albi/www/Menza/service-account.json menza/
+            backup_sqlite /var/lib/wakapi/wakapi_db.db wakapi/wakapi_db.db
+            cp -p /var/lib/wakapi/config.yml wakapi/
 
-            mkdir -p keletikuria
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/KeletiKuria/keletikuria.db ".backup 'keletikuria/keletikuria.db'"
-
-            mkdir -p menza
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/Menza/menza.db ".backup 'menza/menza.db'"
-            cp /home/albi/www/Menza/service-account.json menza/
-
-            mkdir -p startsch
-            ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dump startsch > startsch/startsch.sql
-
-            mkdir -p sus2
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/sus2/pings.db ".backup 'sus2/pings.db'"
-
-            mkdir -p wakapi
-            ${pkgs.sqlite}/bin/sqlite3 /var/lib/wakapi/wakapi_db.db ".backup 'wakapi/wakapi_db.db'"
-            cp /var/lib/wakapi/config.yml wakapi/
+            if [ -f /home/albi/www/sus2/pings.db ]; then
+              backup_sqlite /home/albi/www/sus2/pings.db sus2/pings.db
+            fi
+            if [ -f /var/lib/hass/home-assistant_v2.db ]; then
+              backup_sqlite /var/lib/hass/home-assistant_v2.db hass/home-assistant_v2.db
+            fi
+            # /var/lib/matter-server is a symlink to private/matter-server; dereference it
+            if [ -d /var/lib/matter-server ]; then
+              cp -aL /var/lib/matter-server matter-server
+            fi
+          '';
+          backupCleanupCommand = ''
+            #!${pkgs.bash}/bin/bash
+            set -euo pipefail
+            rm -rf /var/lib/backup
           '';
 
           paths = [
             "/home/albi/secrets/"
+            "/home/albi/icss/"
+            "/var/backup/postgresql/"
             "/var/lib/backup/"
-            "/var/lib/couchdb/.shards/"
-            "/var/lib/couchdb/shards/"
-            "/var/lib/couchdb/*.couch"
-            "/var/lib/couchdb/local.ini"
+            "/var/lib/hass/"
+            "/var/lib/otbr/"
+          ];
+          exclude = [
+            "/var/backup/postgresql/*.prev.sql"
+            "/var/backup/postgresql/*.in-progress.sql"
+            "/var/lib/hass/home-assistant_v2.db*"
+            "/var/lib/hass/home-assistant.log*"
+            "/var/lib/hass/deps"
+            "/var/lib/hass/tts"
+            "/var/lib/hass/__pycache__"
           ];
           repository = "rest:http://redstone:31415/iron";
           passwordFile = "/home/albi/secrets/restic.key";
           initialize = true;
+          runCheck = true;
+          checkOpts = [
+            "--no-lock"
+            "--with-cache"
+          ];
         };
       };
     };

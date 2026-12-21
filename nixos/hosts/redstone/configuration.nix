@@ -165,11 +165,21 @@
       backups = {
         netherite = {
           backupPrepareCommand = ''
-            rm -fr /var/lib/backup
+            #!${pkgs.bash}/bin/bash
+            set -euo pipefail
+            umask 077
+
+            rm -rf /var/lib/backup
             install -d -m 700 -o root -g root /var/lib/backup
-            cd /var/lib/backup
-            mkdir -p sus2
-            ${pkgs.sqlite}/bin/sqlite3 /home/albi/www/sus2/pings.db ".backup 'sus2/pings.db'"
+            if [ -f /home/albi/www/sus2/pings.db ]; then
+              install -d -m 700 /var/lib/backup/sus2
+              ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" /home/albi/www/sus2/pings.db ".backup '/var/lib/backup/sus2/pings.db'"
+            fi
+          '';
+          backupCleanupCommand = ''
+            #!${pkgs.bash}/bin/bash
+            set -euo pipefail
+            rm -rf /var/lib/backup
           '';
           paths = [
             "/home/albi/secrets/"
@@ -177,14 +187,20 @@
           ];
           repository = "rest:http://netherite:31415/redstone";
           passwordFile = "/home/albi/secrets/restic.key";
+          inhibitsSleep = true;
           initialize = true;
+          runCheck = true;
+          checkOpts = [
+            "--no-lock"
+            "--with-cache"
+          ];
         };
       };
       server = {
         enable = true;
         appendOnly = true;
         extraFlags = [ "--no-auth" ];
-        listenAddress = "31415";
+        listenAddress = "100.69.0.4:31415";
       };
     };
   };
