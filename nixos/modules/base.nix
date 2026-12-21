@@ -11,6 +11,7 @@
   imports = [
     ./comin.nix
     ./dev-cli.nix
+    ./restic.nix
     ./status.nix
     # ./neovim.nix
     ./helix.nix

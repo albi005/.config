@@ -47,10 +47,19 @@
       backups = {
         iron = {
           backupPrepareCommand = ''
-            mkdir -p dfvdb
-            ${pkgs.sqlcmd}/bin/sqlcmd -S 100.67.9.2 \
-                   -U sa -P '<YourStrong!Passw0rd>' \
-                   -Q "backup database DFV9_2016_08_30 to disk = '/var/opt/mssql/data/DFV9_2016_08_30.bak' WITH INIT, COPY_ONLY"
+            #!${pkgs.bash}/bin/bash
+            set -euo pipefail
+
+            sa_pw_file="/home/albi/secrets/mssql-sa-password"
+            if [ -r "$sa_pw_file" ]; then
+              sa_pw="$(${pkgs.coreutils}/bin/tr -d '\r\n' < "$sa_pw_file")"
+              export SQLCMDPASSWORD="$sa_pw"
+            else
+              echo "WARNING: $sa_pw_file not found; falling back to default placeholder password (migrate SA password into $sa_pw_file)" >&2
+              export SQLCMDPASSWORD='<YourStrong!Passw0rd>'
+            fi
+            ${pkgs.sqlcmd}/bin/sqlcmd -S 100.67.9.2 -U sa -b \
+              -Q "BACKUP DATABASE DFV9_2016_08_30 TO DISK = '/var/opt/mssql/data/DFV9_2016_08_30.bak' WITH INIT, COPY_ONLY"
           '';
           paths = [
             "/home/albi/secrets/"
@@ -61,9 +70,18 @@
           repository = "rest:http://iron.tail36baa.ts.net:31415/slime";
           passwordFile = "/home/albi/secrets/restic.key";
           initialize = true;
+          runCheck = true;
+          checkOpts = [
+            "--no-lock"
+            "--with-cache"
+          ];
         };
       };
     };
+  };
+  systemd.services.restic-backups-iron = {
+    wants = [ "docker-dfv.service" ];
+    after = [ "docker-dfv.service" ];
   };
 
   fileSystems = {
