@@ -23,6 +23,7 @@ in
     t3code # `t3 pair`
     deepseek-harness # `dsh web`
     nixos-unstable.codex # `codex login`
+    nixos-unstable.antigravity-cli # `agy login`, `agy usage --json`
   ];
 
   services.tailscale.extraSetFlags = [ "--operator=albi" ];

@@ -153,7 +153,6 @@
     nixos-unstable.android-cli
 
     # managed by t3code
-    # nixos-unstable.antigravity-cli
     # nixos-unstable.antigravity-ide
     # nixos-unstable.antigravity-hub
   ];
