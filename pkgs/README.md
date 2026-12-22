@@ -2,7 +2,7 @@
 $ nix-build -A alb1.fetch-deps
 /nix/store/i3wp37nvdazgpk5hl53hwzhs82pzzh01-fetch-alb1.hu-deps
 $ /nix/store/i3wp37nvdazgpk5hl53hwzhs82pzzh01-fetch-alb1.hu-deps
-Succesfully wrote lockfile to /home/albi/.config/nixos/pkgs/alb1.hu/deps.nix
+Succesfully wrote lockfile to /home/albi/src/infra/pkgs/alb1.hu/deps.nix
 ```
 
 ## Problemos

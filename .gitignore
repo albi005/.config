@@ -1,41 +1,5 @@
-# .gitignore whitelist: https://stackoverflow.com/a/9227991/13695737
-
-*
-!*/
-
-# include
-!/.dev/**
-!/ags/**
-!/alacritty/**
-!/albert/**
-!/clipcat/**
-!/eww/**
-!/git/**
-!/helix/**
-!/hypr/**
-!/ideavim/**
-!/kitty/**
-!/nixos/**
-!/nvim/**
-!/rofi/**
-!/scripts/**
-!/waybar/**
-!/wezterm/**
-
-!/.gitignore
-!/README.md
-!/initinit.sh
-!/mimeapps.list
-
-# exclude
 .dev/node_modules
 .direnv
-JetBrains
 __pycache__
-ags/README.md
-ags/types
-albert/config.lock
-hypr/host.lua
-hypr/hyprpaper.conf
 result
-recyclarr
+result-*
