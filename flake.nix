@@ -79,7 +79,11 @@
                   config = {
                     allowUnfree = true;
                     android_sdk.accept_license = true;
-                    permittedInsecurePackages = [ "rider-2026.2.4" ];
+                    permittedInsecurePackages = [
+                      # https://github.com/NixOS/nixpkgs/issues/590447
+                      # https://youtrack.jetbrains.com/issue/RIDER-145928/
+                      "rider-2026.2.4"
+                    ];
                   };
                 };
                 nixos-2505 = import inputs.nixos-2505 {

@@ -127,7 +127,4 @@
       passwordFile = "why";
     };
   };
-
-  services.statusApi.enable = true;
-  services.statusApi.host = "100.67.9.2";
 }

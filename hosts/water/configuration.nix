@@ -65,8 +65,7 @@
 
   environment.systemPackages = with pkgs; [
     # jetbrains.idea-ultimate
-    # jetbrains.rider
-    # nixos-unstable.jetbrains.rider
+    # nixos-unstable.rider
     # jetbrains.webstorm
     # prisma
   ];

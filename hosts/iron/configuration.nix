@@ -1,7 +1,5 @@
 {
   pkgs,
-  inputs,
-  lib,
   ...
 }:
 {
@@ -22,14 +20,7 @@
   # heavy apps (e.g. .NET) on its 2 threads. Inbound only — zero outbound SSH.
   nix.settings.trusted-users = [ "albi" ];
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "docker-28.5.2"
-  ];
-
   boot.loader.systemd-boot.enable = false;
-
-  # services.statusApi.enable = true;
-  # services.statusApi.host = "100.69.0.2";
 
   services.alloy.enable = true;
 
@@ -124,20 +115,28 @@
           image = "menza";
           volumes = [ "/home/albi/www/Menza:/data" ];
           environment = {
+            DOTNET_gcServer = "0";
             ConnectionStrings__Database = "Data Source=/data/menza.db";
             Firebase__ServiceAccount = "/data/service-account.json";
           };
           environmentFiles = [ /home/albi/secrets/menza.env ];
           ports = [ "127.0.0.1:10002:8080" ];
+          extraOptions = [
+            "--security-opt=no-new-privileges"
+            "--memory=512m"
+            "--memory-swap=1g"
+          ];
         };
         dishelps = {
           image = "dishelps";
           volumes = [ "/home/albi/www/DisHelps:/data" ];
           environment = {
+            DOTNET_gcServer = "0";
             ConnectionStrings__Database = "Data Source=/data/dishelps.db";
           };
           ports = [ "127.0.0.1:10005:8080" ];
           extraOptions = [
+            "--security-opt=no-new-privileges"
             "--memory=512m"
             "--memory-swap=1g"
           ];
@@ -146,10 +145,16 @@
           image = "keletikuria";
           volumes = [ "/home/albi/www/KeletiKuria:/data" ];
           environment = {
+            DOTNET_gcServer = "0";
             ConnectionStrings__Database = "Data Source=/data/keletikuria.db";
           };
           environmentFiles = [ /home/albi/secrets/keletikuria.env ];
           ports = [ "127.0.0.1:10006:8080" ];
+          extraOptions = [
+            "--security-opt=no-new-privileges"
+            "--memory=512m"
+            "--memory-swap=1g"
+          ];
         };
         redlib = {
           image = "quay.io/redlib/redlib:latest@sha256:37f624d87ce6cdd90d945af3688fdf0c195a0251d3b5ba62047792e8be2390df";
@@ -177,6 +182,8 @@
         startsch = {
           image = "startsch";
           extraOptions = [
+            "--cap-drop=ALL"
+            "--security-opt=no-new-privileges"
             "--memory=1g"
             "--memory-swap=1g"
             "--log-driver=journald"

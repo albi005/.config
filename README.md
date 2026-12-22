@@ -1,6 +1,6 @@
-# `albi005/infra`
+# Albi's NixOS Config
 
-Personal NixOS fleet configuration and dotfiles, checked out at `~/src/infra` with `~/.config` symlinked to `~/src/infra/xdg-config-home`.
+My live NixOS configuration, deployed automatically to all of my machines using comin.
 
 ## Layout
 
@@ -20,7 +20,7 @@ Personal NixOS fleet configuration and dotfiles, checked out at `~/src/infra` wi
 
 ### Bootloader-specific settings
 
-Some of the below options might be useful if you have an older setup.
+Some of the below options might be useful if you have an older machine:
 
 - BIOS instead of UEFI: 
   ```nix
@@ -152,23 +152,22 @@ Machines deploy themselves from GitHub via [`comin`](https://github.com/nlewo/co
 
 ### How it works
 
-- **Merge to `main`**: `iron`, `slime`, `redstone`, and `netherite` poll `main` every 60s and `switch` automatically.
-- **`water` (laptop)**: `comin` is enabled with automatic polling disabled (`poller.period = 0`) — run `gf` (`comin fetch`) whenever you want to update it.
+- **Merge to `main`**: `iron`, `slime`, `redstone`, and `netherite` poll `main` every 300s and `switch` automatically.
+- **`water` (laptop)**: `comin` is enabled with automatic polling disabled. Run `comin watch` then press `f` to trigger an update.
 - **Test on one host before merging**: push a `host/<hostname>` branch (e.g. `host/iron`). `comin` activates it with `test` (no boot entry); once the PR is merged and the branch deleted, the host returns to `main`.
 - **Work sharing**: `netherite` and `water` pull custom derivations from `redstone` over Tailscale SSH and offload builds best-effort (`ssh-ng`), falling back locally after 5s when `redstone` is off. `iron` and `slime` do not share builders.
 
 ### Cheat sheet
 
 ```sh
-# comin (aliases: gs = comin status, gf = comin fetch, cw = comin watch)
-gs                               # check fetcher / builder / deployer state
-gf                               # trigger a fetch & deploy now (required on water)
+cw # comin watch
 comin deployment list            # list recent deployments and boot entries
 comin suspend && comin resume    # pause / resume automatic deploys
 comin list --flake-url .         # list hosts defined in the flake
 
 # update flake inputs, commit, push, fetch, and watch comin
-dev update                       # update all inputs (or `dev update nixos-unstable ...`)
+dev update
+dev update nix-t3code
 
 # interactive app / flake-input deploy from a desktop (redstone / netherite)
 # picks flake input(s) with gum, updates flake.lock in a temp clone, opens a PR,
@@ -179,11 +178,12 @@ deploy                           # interactive picker (or `deploy alb1` to skip 
 git push origin HEAD:host/iron
 git push origin :host/iron       # return host to main
 
-# local checkout (fail-safe / uncommitted local edits only; comin never touches ~/src/infra)
-rb                               # sudo nixos-rebuild switch --flake ~/src/infra
-nh os test ~/src/infra           # test local changes without touching boot entries
-nh os switch ~/src/infra -H iron --target-host albi@iron --use-substitutes
-update                           # nix flake update --flake ~/src/infra
+# deploy ~/src/infra locally
+nh os test
+nh os switch
+# deploy local repo to another machine
+nh os switch -H iron --target-host albi@iron --use-substitutes
+update # nix flake update --flake ~/src/infra
 ```
 
 ### Adding a new app

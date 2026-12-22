@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  config,
   inputs,
   nixos-unstable,
   ...
@@ -12,7 +11,6 @@
     ./comin.nix
     ./dev-cli.nix
     ./restic.nix
-    ./status.nix
     # ./neovim.nix
     ./helix.nix
   ];
@@ -141,7 +139,8 @@
       pkgs.nodejs # slop machine
       pkgs.nvd # NixOS closure diff tool
       pkgs.onefetch # neofetch for git
-      nixos-unstable.opencode # open source vibe coding cli      pkgs.pstree # processs tree
+      nixos-unstable.opencode # open source vibe coding cli
+      pkgs.pstree # processs tree
       pkgs.python3 # even slower slop machine
       pkgs.restic # backups
       pkgs.ripgrep # rg, find text in files
@@ -286,31 +285,19 @@
             b = "headsetcontrol -b";
             bell = "(printf '\\a' && sleep .15 && printf '\\a' && sleep .4 && printf '\\a' && sleep .15 && printf '\\a')";
             c = "clear";
-            c-bash = "nvim ~/.profile && source ~/.profile";
-            c-hyprland = "PREV_PWD=$PWD; cd ~/.config/hypr; nvim hyprland.conf; cd $PREV_PWD";
-            c-nix = "PREV_PWD=$PWD; cd ~/src/infra; v; cd $PREV_PWD";
-            c-scripts = "PREV_PWD=$PWD; cd ~/src/infra/scripts; v; cd $PREV_PWD";
-            c-vim = "PREV_PWD=$PWD; cd ~/.config/nvim; v; cd $PREV_PWD";
-            cfg = "cd ~/src/infra";
             cl = "c && l";
             colors = "curl -s https://gist.githubusercontent.com/grhbit/db6c5654fa976be33808b8b33a6eb861/raw/1875ff9b84a014214d0ce9d922654bb34001198e/24-bit-color.sh | bash";
             cw = "comin watch";
             dw = "dotnet watch --non-interactive";
             e = "python3 $HOME/src/infra/scripts/print-env.py";
-            ed = "nvim";
+            ed = "hx";
             f = "fastfetch";
-            fn = "fortnite";
-            fortnite = "systemctl reboot --boot-loader-entry auto-windows";
-            gf = "comin fetch";
-            gs = "comin status";
             h = "curl -v -o /dev/null";
             l = "lsd -al --group-directories-first --date '+%Y.%m.%d %H:%M'";
             n = "${pkgs.mpv}/bin/mpv ${sounds.vine} --no-terminal >/dev/null 2>&1 & disown";
-            nano = "nvim";
+            nano = "hx";
             p = "${pkgs.mpv}/bin/mpv ${sounds.pipe} --volume=40 --no-terminal >/dev/null 2>&1 & disown";
             ports = "sudo ${pkgs.unixtools.netstat}/bin/netstat -tulpn";
-            rb = "sudo nixos-rebuild switch --flake /home/albi/src/infra"; # rebuild desktop; use versions from lock file
-            rbs = "rb --recreate-lock-file --no-write-lock-file"; # rebuild server; use latest version of everything without updating the lock file
             rsync = "rsync --progress";
             st = "systemctl-tui";
             sus = "systemctl suspend";
@@ -318,7 +305,6 @@
             tree = "l --tree --group-directories-first";
             try = "nix-shell -p";
             update = "nix flake update --flake /home/albi/src/infra";
-            v = "nvim .";
           };
 
         bashrcExtra = ''

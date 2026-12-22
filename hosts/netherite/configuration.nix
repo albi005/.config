@@ -70,9 +70,6 @@
     groups.startsch.gid = 2001;
   };
 
-  services.statusApi.enable = true;
-  services.statusApi.host = "netherite";
-
   fortnite.useSignedCachyosKernel = true;
 
   networking.hostName = "netherite";

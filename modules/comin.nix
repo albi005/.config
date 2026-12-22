@@ -1,9 +1,9 @@
 # Pull-based NixOS GitOps via comin (https://github.com/nlewo/comin).
 #
 # Workflow:
-#   - Machines track `main` (`switch`).
-#   - To test changes or a flake.lock update on one host, push a `host/<hostname>`
-#     branch — comin activates it with `test` (doesn't touch boot entries).
+#   - Machines track `main`.
+#   - To test changes on one host, push a `host/<hostname>`
+#     branch. comin activates it with `nixos-rebuild test`, which doesn't update boot entries.
 #   - Merge a PR into `main` (GitHub auto-deletes `host/<hostname>`) and the host
 #     automatically returns to `main`.
 {
@@ -14,23 +14,16 @@
 {
   services.comin = {
     enable = lib.mkDefault true;
-    hostname = config.networking.hostName;
 
     remotes = [
       {
         name = "origin";
         url = "https://github.com/albi005/infra.git";
-        # Disable automatic polling on `water` (unreliable connection / laptop);
-        # trigger manually with `comin fetch` (`gf`).
-        poller.period = if config.networking.hostName == "water" then 0 else 60;
+        # Disable automatic polling on `water` as it's a laptop and might be on mobile data
+        poller.period = if config.networking.hostName == "water" then 0 else 300;
         branches = {
-          main = {
-            name = "main";
-            operation = "switch";
-          };
           testing = {
             name = "host/${config.networking.hostName}";
-            operation = "test";
           };
         };
       }

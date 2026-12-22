@@ -1,5 +1,5 @@
 {
-  pkgs ? import <nixpkgs> {},
+  pkgs, ...
 }:
 {
   rimshot = pkgs.fetchurl {

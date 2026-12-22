@@ -1,16 +1,5 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
-  imports = [
-    # ../pkgs/qbittorrent.nix
-  ];
-
-  nixpkgs.config.permittedInsecurePackages = [
-    "aspnetcore-runtime-wrapped-6.0.36"
-    "dotnet-sdk-7.0.410"
-    "dotnet-sdk-6.0.428"
-    "aspnetcore-runtime-6.0.36"
-  ];
-
   # https://openzfs.github.io/openzfs-docs/Getting%20Started/NixOS/index.html
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.forceImportRoot = false;
@@ -55,7 +44,7 @@
       virtualHosts =
         let
           tailscaleToLocalhost = port: {
-            locations."/".proxyPass = "http://127.0.0.1:${builtins.toString port}";
+            locations."/".proxyPass = "http://127.0.0.1:${toString port}";
             locations."/".proxyWebsockets = true;
             listen = [
               {
