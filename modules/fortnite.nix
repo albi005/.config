@@ -176,10 +176,10 @@ in
 
       # Keep CachyOS's pre-signed systemd-boot installed after every nixos-rebuild / comin deploy
       boot.loader.systemd-boot.extraInstallCommands = ''
-        cp --no-preserve=mode,ownership -f \
+        ${pkgs.coreutils}/bin/cp --no-preserve=mode,ownership -f \
           ${cachyosEac.systemdBootSigned}/lib/systemd/boot/efi/systemd-bootx64.efi.signed \
           ${esp}/EFI/systemd/systemd-bootx64.efi
-        cp --no-preserve=mode,ownership -f \
+        ${pkgs.coreutils}/bin/cp --no-preserve=mode,ownership -f \
           ${cachyosEac.systemdBootSigned}/lib/systemd/boot/efi/systemd-bootx64.efi.signed \
           ${esp}/EFI/BOOT/BOOTX64.EFI
       '';
