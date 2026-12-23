@@ -22,10 +22,6 @@
   services.xserver.displayManager.startx.enable = true;
 
   virtualisation.docker.enable = true;
-  # virtualisation.virtualbox.host.enable = true; # disable docker before enabling this
-  # virtualisation.vmware.host.enable = true;
-  # virtualisation.virtualbox.host.enableKvm = true;
-  # virtualisation.virtualbox.host.addNetworkInterface = false;
 
   services.mysql = {
     enable = true;
@@ -75,21 +71,7 @@
   networking.hostName = "netherite";
 
   users.users.albi.packages = with pkgs; [
-    # (callPackage ../../pkgs/modelsim { }) # HDL simulator
-    # (pkgs.callPackage ../../pkgs/quartus-ii-13_1 { }) # FPGA simulator
-    # lens # K8s "IDE"
-    # jetbrains.idea-ultimate
-    nixos-unstable.jetbrains.rider
-    # nixos-unstable.android-studio
-    # nixos-unstable.jetbrains.webstorm
-    # jetbrains.rust-rover
-    # jetbrains.clion
-    # prismlauncher # minecraft launcher
-    # devcontainer # docker based dev envs
-    #cura # https://discourse.nixos.org/t/issue-building-nixos-due-to-sip-package/48702/2
-    # php # authsch
-    # prisma
-    # prisma-engines
+    nixos-unstable.rider
     libreoffice
     moodle-dl
   ];

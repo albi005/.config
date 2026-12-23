@@ -1,8 +1,19 @@
 {
-  pkgs,
-  lib,
+  inputs,
   ...
-}: {
+}:
+{
+  imports = [
+    inputs.nvf.nixosModules.default
+  ];
+
+  nix.settings = {
+    substituters = [ "https://nvf.cachix.org" ];
+    trusted-public-keys = [
+      "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI="
+    ];
+  };
+
   environment = {
     variables = {
       # EDITOR = "nvim";
@@ -26,7 +37,7 @@
           keymaps = [
             {
               key = "<leader>y";
-              mode = ["v"];
+              mode = [ "v" ];
               silent = true;
               action = ''"+y'';
             }

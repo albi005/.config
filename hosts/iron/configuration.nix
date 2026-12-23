@@ -35,12 +35,6 @@
     };
   };
 
-  services.couchdb = {
-    # package = stable.couchdb3;
-    enable = false;
-    port = 10004;
-  };
-
   systemd.services.wakapi = {
     # https://github.com/muety/wakapi/blob/master/etc/wakapi.service
     description = "Wakapi";
@@ -202,16 +196,6 @@
     };
   };
 
-  # https://github.com/vogler/free-games-claimer
-  # sudo docker run --rm -it -p 6080:6080 -v fgc:/fgc/data --pull=always ghcr.io/vogler/free-games-claimer node epic-games
-  # noVNC at http://iron:6080
-  # services.cron = {
-  #     enable = true;
-  #     systemCronJobs = [
-  #         "0 3 * * * docker run --rm -it -p 6080:6080 -v fgc:/fgc/data --pull=always ghcr.io/vogler/free-games-claimer node epic-games"
-  #     ];
-  # };
-
   users.users.startsch = {
     group = "startsch";
     uid = 2001;
@@ -372,12 +356,6 @@
         userServices = true;
       };
     };
-    # not yet available in nixpkgs stable
-    # resolved = {
-    #   settings.Resolve = {
-    #     MulticastDNS = "no";
-    #   };
-    # };
     # OTBR stays native. The official container's OpenThread mDNS stack
     # registers _meshcop._udp internally but does not advertise it on the
     # infra interface, so HA's Thread integration cannot discover the border
@@ -600,88 +578,4 @@
       }
     ];
   };
-
-  # services.avahi = {
-  #   enable = true;
-  #   nssmdns4 = true;
-  #   publish = {
-  #     enable = true;
-  #     addresses = true;
-  #   };
-  # };
-
-  # networking.firewall.extraCommands = ''
-  #   iptables -A INPUT -p tcp --dport 8080 ! -i lo -j DROP
-  #   iptables -A INPUT -p tcp --dport 8081 ! -i lo -j DROP
-  # '';
-
-  # # Thread Border Agent UDP port (dynamic in 49152+ range, needed for Matter commissioning)
-  # networking.firewall.allowedUDPPortRanges = [
-  #   {
-  #     from = 49152;
-  #     to = 49200;
-  #   }
-  # ];
-
-  # virtualisation.oci-containers.containers.otbr = {
-  #   image = "denniswitt/homeassistant-otbr:latest";
-  #   extraOptions = [
-  #     "--network=host"
-  #     "--cap-add=NET_ADMIN"
-  #     "--cap-add=NET_RAW"
-  #     "--device=/dev/ttyACM0"
-  #     "--device=/dev/net/tun"
-  #   ];
-  #   environment = {
-  #     DEVICE = "/dev/ttyACM0";
-  #     BAUDRATE = "460800";
-  #     FLOW_CONTROL = "0";
-  #     BACKBONE_IF = "enp3s0";
-  #     OTBR_LOG_LEVEL = "info";
-  #     OTBR_REST_PORT = "8081";
-  #     FIREWALL = "0";
-  #     NAT64 = "0";
-  #   };
-  #   volumes = [ "/var/lib/otbr:/data" ];
-  # };
-
-  # services.matter-server.enable = true;
-
-  # services.home-assistant = {
-  #   enable = true;
-  #   extraComponents = [
-  #     "analytics"
-  #     "google_translate"
-  #     "met"
-  #     "radio_browser"
-  #     "shopping_list"
-  #     "isal"
-  #     "matter"
-  #     "thread"
-  #     "otbr"
-  #     "switchbot"
-  #     "cast"
-  #   ];
-  #   extraPackages =
-  #     ps: with ps; [
-  #       universal-silabs-flasher
-  #     ];
-  #   config = {
-  #     default_config = { };
-  #     http = {
-  #       server_host = "::1";
-  #       trusted_proxies = [ "::1" ];
-  #       use_x_forwarded_for = true;
-  #     };
-  #     "automation ui" = "!include automations.yaml";
-  #     "scene ui" = "!include scenes.yaml";
-  #     "script ui" = "!include scripts.yaml";
-  #   };
-  # };
-
-  # systemd.tmpfiles.rules = [
-  #   "f /var/lib/hass/automations.yaml 0644 hass hass"
-  #   "f /var/lib/hass/scenes.yaml 0644 hass hass"
-  #   "f /var/lib/hass/scripts.yaml 0644 hass hass"
-  # ];
 }

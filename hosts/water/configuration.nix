@@ -1,6 +1,5 @@
 {
   pkgs,
-  nixos-unstable,
   ...
 }:
 {
@@ -20,13 +19,9 @@
   boot.loader.systemd-boot.configurationLimit = 5;
 
   networking = {
-    hostName = "water"; # Define your hostname.
+    hostName = "water";
     networkmanager.wifi.macAddress = "permanent";
-    # networkmanager.enable = lib.mkForce false; # wifi driver no longer supported omegalul
-    # wireless.iwd.enable = false; # no deps wifi daemon
   };
-
-  # virtualisation.docker.enable = true;
 
   services.postgresql = {
     # enable = true;
@@ -41,34 +36,7 @@
     package = pkgs.postgresql_18_jit;
   };
 
-  # virtualisation.oci-containers = {
-  #   backend = "docker";
-  #   containers = {
-  #     dfv = {
-  #       image = "mcr.microsoft.com/mssql/server:2022-latest";
-  #       volumes = [
-  #         "/var/lib/dfvdb/data:/var/opt/mssql/data"
-  #         "/var/lib/dfvdb/log:/var/opt/mssql/log"
-  #         "/var/lib/dfvdb/secrets:/var/opt/mssql/secrets"
-  #       ];
-  #       user = "root";
-  #       environment = {
-  #         ACCEPT_EULA = "Y";
-  #         MSSQL_SA_PASSWORD = "<YourStrong!Passw0rd>";
-  #       };
-  #       ports = [ "1433:1433" ];
-  #     };
-  #   };
-  # };
-
   boot.supportedFilesystems = [ "apfs" ];
-
-  environment.systemPackages = with pkgs; [
-    # jetbrains.idea-ultimate
-    # nixos-unstable.rider
-    # jetbrains.webstorm
-    # prisma
-  ];
 
   # use function keys instead of media keys by default
   # https://wiki.archlinux.org/title/Apple_Keyboard

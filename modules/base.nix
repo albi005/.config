@@ -1,11 +1,80 @@
 {
   lib,
   pkgs,
+  config,
   inputs,
   nixos-unstable,
   ...
 }:
+let
+  nixosConfig = config;
 
+  # Per-character true-color hostname prompt sampled from Minecraft 1.21.4 item textures
+  # so SSH / terminal sessions are recognizable at a glance (only the hostname is colored).
+  hostName = nixosConfig.networking.hostName;
+  hexToRgb =
+    hex:
+    let
+      byte = i: toString (lib.fromHexString (builtins.substring i 2 hex));
+    in
+    "${byte 0};${byte 2};${byte 4}";
+  hostPromptPalettes = {
+    redstone = [
+      "880901"
+      "c41604"
+      "ff0000"
+      "ba1403"
+      "ff0000"
+      "9a0d01"
+      "e62008"
+      "720000"
+    ];
+    netherite = [
+      "4c4143"
+      "666366"
+      "5a575a"
+      "4d494d"
+      "4d494d"
+      "4c4143"
+      "737173"
+      "5a575a"
+      "484548"
+    ];
+    water = [
+      "2d57d2"
+      "3762dd"
+      "416ce6"
+      "547df0"
+      "3e69e4"
+    ];
+    iron = [
+      "a8a8a8"
+      "ffffff"
+      "d8d8d8"
+      "8c8c8c"
+    ];
+    slime = [
+      "64a45c"
+      "ffffff"
+      "8fd986"
+      "7fc976"
+      "568f4f"
+    ];
+  };
+  colorizeHost =
+    name: colors:
+    assert builtins.length colors == builtins.stringLength name;
+    lib.concatStrings (
+      lib.zipListsWith (
+        ch: hex: ''\[\033[1;38;2;${hexToRgb hex}m\]${ch}''
+      ) (lib.stringToCharacters name) colors
+    );
+  promptHost =
+    if hostPromptPalettes ? ${hostName} then
+      colorizeHost hostName hostPromptPalettes.${hostName}
+    else
+      ''\h'';
+in
 {
   imports = [
     ./comin.nix
@@ -28,8 +97,6 @@
   # fancy UI showing what's happening at boot instead of boring logs
   services.bootvine.enable = true;
 
-  # nix.package = pkgs.lixPackageSets.stable.lix;
-
   nixpkgs.config.allowUnfree = true;
   nix = {
     settings = {
@@ -41,11 +108,9 @@
       # https://wiki.nixos.org/wiki/Binary_Cache#Using_a_binary_cache
       substituters = [
         "https://nix-community.cachix.org"
-        "https://nvf.cachix.org"
       ];
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI="
       ];
     };
   };
@@ -84,14 +149,13 @@
     # /etc/profile sources /nix/store/*-set-environment
     variables = {
       NIXPKGS_ALLOW_UNFREE = "1";
-      # JAVA_HOME = "${pkgs.jdk17}";
     };
 
     systemPackages = [
       pkgs.delve
       pkgs.gdlv
 
-      inputs.git-leave.packages."${pkgs.stdenv.hostPlatform.system}".default # searches for uncommited/unpushed git changes
+      inputs.git-leave.packages."${pkgs.stdenv.hostPlatform.system}".default # searches for uncommitted/unpushed git changes
       pkgs.bat # cat/less with highlighting
       pkgs.bottom # task manager, `btm`
       nixos-unstable.bun # js but based and fast af
@@ -110,17 +174,13 @@
       pkgs.fd # find file by name
       pkgs.file # file info
       pkgs.gcc
-      # nixos-unstable.gemini-cli # google's vibe-slop cli
       pkgs.gh # github cli, `gh auth setup-git`
       pkgs.glow # .md reader tui
       pkgs.gnumake # `make`
-      # pkgs.go
-      # pkgs.gopls
-      # pkgs.gotools
       pkgs.inetutils # dnsdomainname ftp hostname ifconfig logger ping ping6 rcp rexec rlogin rsh talk telnet tftp traceroute whois
       pkgs.iperf # speed test between hosts
       pkgs.jq # command-line JSON processor
-      pkgs.k3d # instant Kubernetes clusters `k3d cluster create mycluster --image rancher/k3s:v1.34.3-k3s1`
+      pkgs.k3d # instant Kubernetes clusters
       nixos-unstable.k9s # Kubernetes TUI
       nixos-unstable.kcl # fancy language for kubernetes configuration
       nixos-unstable.kubecolor # kubectl but with colors
@@ -130,31 +190,26 @@
       nixos-unstable.kubelogin-oidc # for auth to KSZK Kubernetes cluster, `kubectl oidc-login`
       nixos-unstable.kubernetes-helm # kubernetes package manager
       pkgs.lsd # ls but rust
-      # pkgs.maven # java slop "build system", `mvn`
-      # pkgs.netscanner # nmap tui
       nixos-unstable.nil # nix ls: refactorings
-      nixos-unstable.nixd # nix ls: code completion and documentation for packages and options, even shows package versions in inlay hints
+      nixos-unstable.nixd # nix ls: code completion and documentation for packages and options
       pkgs.nixfmt # official nix formatter
       pkgs.nmap # hackerman, `sudo nmap 192.168.0.0/24`
       pkgs.nodejs # slop machine
       pkgs.nvd # NixOS closure diff tool
       pkgs.onefetch # neofetch for git
       nixos-unstable.opencode # open source vibe coding cli
-      pkgs.pstree # processs tree
+      pkgs.pstree # process tree
       pkgs.python3 # even slower slop machine
       pkgs.restic # backups
       pkgs.ripgrep # rg, find text in files
       nixos-unstable.ruff # minister of the Prime Minister's Office, python formatter/linter for helix
       pkgs.rustic # restic but rust
       pkgs.rustc # rust compiler
-      # pkgs.rustup
-      # pkgs.scryer-prolog # Prolog implementation in Rust
       pkgs.sl # train
       pkgs.smartmontools # ssd health
       pkgs.sqlcmd # sql server
       pkgs.sqlite # CLI for database in a single file, most used software in the world
       pkgs.sshfs # mount ssh
-      # pkgs.swi-prolog-gui
       pkgs.systemctl-tui
       pkgs.tcpdump
       nixos-unstable.tinymist # language server for typst
@@ -165,32 +220,11 @@
       pkgs.unzip
       nixos-unstable.uv # faster python package manager
       nixos-unstable.vcluster
-      # (pkgs.vcluster.overrideAttrs (oldAttrs: rec {
-      #   version = "0.32.0";
-
-      #   src = pkgs.fetchFromGitHub {
-      #     owner = "loft-sh";
-      #     repo = "vcluster";
-      #     tag = "v${version}";
-      #     hash = "sha256-fXEVKt7EU5+FfaTO6YdcUBDKb7b/3CHoLxyUlmwARfA=";
-      #   };
-
-      #   # You MUST add this block because it doesn't auto-update
-      #   ldflags = [
-      #     "-s"
-      #     "-w"
-      #     "-X main.version=${version}"
-      #     "-X main.goVersion=${pkgs.lib.getVersion pkgs.go}"
-      #   ];
-      # }))
-      pkgs.vscode-json-languageserver
       pkgs.wakatime-cli # coding time tracker, might be needed when offline
       pkgs.wget
       pkgs.xclip
       pkgs.xz
-      pkgs.yaml-language-server
       pkgs.yarn # yet another slopscript package manager
-      pkgs.yazi # file explorer tui
       pkgs.yt-dlp
       pkgs.zip # `zip -r zip.zip *.zip`
       pkgs.zoxide # cd but rust
@@ -307,22 +341,15 @@
             update = "nix flake update --flake /home/albi/src/infra";
           };
 
+        # Runs for all shells (including non-interactive SSH commands).
         bashrcExtra = ''
-          export PATH="$PATH:/home/albi/.dotnet/tools:/home/albi/.cargo/bin:/home/albi/.cache/.bun/bin:/home/albi/.npm-packages/bin";
-          export PS1="\\[\\033[01;1m\\]\\u@\\h \\[\\033[01;33m\\]\\w \\[\\033[01;35m\\]\$ \\[\\033[00m\\]";
-          export NODE_PATH=~/.npm-packages/lib/node_modules;
+          export PATH="$PATH:$HOME/.dotnet/tools:$HOME/.cargo/bin:$HOME/.cache/.bun/bin:$HOME/.npm-packages/bin"
+          export NODE_PATH="$HOME/.npm-packages/lib/node_modules"
+        '';
 
-          # https://yazi-rs.github.io/docs/quick-start#shell-wrapper
-          function y() {
-              local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-              yazi "$@" --cwd-file="$tmp"
-              if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-                  builtin cd -- "$cwd"
-              fi
-              rm -f -- "$tmp"
-          }
-
-          # https://github.com/ajeetdsouza/zoxide#installation
+        # Runs only for interactive shells (yazi `y` wrapper is added by programs.yazi).
+        initExtra = ''
+          PS1='\[\033[01;1m\]\u@${promptHost}\[\033[00m\] \[\033[01;33m\]\w \[\033[01;35m\]\$ \[\033[00m\]'
           eval "$(${pkgs.zoxide}/bin/zoxide init bash)"
         '';
       };
@@ -351,10 +378,7 @@
         };
       };
 
-      # programs.difftastic.enable = true;
-      # programs.difftastic.git.enable = true;
-
-      # DONT'T TOUCH
+      # DON'T TOUCH
       home.stateVersion = "23.05";
     };
   home-manager.useGlobalPkgs = true;
