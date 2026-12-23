@@ -118,6 +118,8 @@ let
         kernelOlder = lib.versionOlder kernelVersion;
         isZen = false;
         isLTS = false;
+        target = "bzImage";
+        buildDTBs = false;
         kernelPatches = [ ];
         configfile = writeText "linux-cachyos-eac-config" ''
           CONFIG_ARCH_MMAP_RND_BITS_MAX=32

@@ -127,6 +127,7 @@ in
       # EAC Linux v2 service installer (EasyAntiCheat_EOS_Setup) runs via pkexec
       # (which strips PATH to /usr/sbin:/usr/bin:/sbin:/bin) and installs systemd
       # units into /usr/lib/systemd/system/sockets.target.d.
+      security.polkit.enablePkexecWrapper = true; # setuid pkexec wrapper (opt-in since 26.11)
       systemd.tmpfiles.rules = [
         "d /usr/lib 0755 root root -"
         "d /usr/lib/systemd 0755 root root -"

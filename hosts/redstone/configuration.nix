@@ -86,9 +86,9 @@
 
   users.users.albi.packages = with pkgs; [
     lens
-    libreoffice-qt-fresh
+    libreoffice-qt
     nixos-unstable.rider
-    jetbrains.webstorm
+    webstorm
     nixos-unstable.google-chrome
     moodle-dl
     nixos-unstable.kotlin-language-server

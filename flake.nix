@@ -2,7 +2,7 @@
   description = "Albi's infra & NixOS config";
 
   inputs = {
-    nixos-2605.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixos-2611.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Still needed for `ags_1`: gjs >= 1.86 / GIRepository 3.0 in 25.11+ breaks
@@ -20,12 +20,12 @@
 
     # Using Nix, configure stuff that goes into your /home.
     # Option search: https://home-manager-options.extranix.com/
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
-    home-manager.inputs.nixpkgs.follows = "nixos-2605";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
+    home-manager.inputs.nixpkgs.follows = "nixos-2611";
 
     # nix-based theming https://nix-community.github.io/stylix/installation.html#nixos
-    stylix.url = "github:nix-community/stylix/release-26.05";
-    stylix.inputs.nixpkgs.follows = "nixos-2605";
+    stylix.url = "github:nix-community/stylix/release-26.11";
+    stylix.inputs.nixpkgs.follows = "nixos-2611";
 
     # nix-based neovim distro
     nvf.url = "github:NotAShelf/nvf";
@@ -52,7 +52,7 @@
 
     # pull-based NixOS GitOps deployment daemon
     comin.url = "github:nlewo/comin";
-    comin.inputs.nixpkgs.follows = "nixos-2605";
+    comin.inputs.nixpkgs.follows = "nixos-2611";
 
     # personal apps (once alb1.hu adds its own flake.nix, drop `flake = false`)
     alb1 = {
@@ -61,7 +61,7 @@
     };
 
     commute-runner.url = "github:albi005/commute-runner";
-    commute-runner.inputs.nixpkgs.follows = "nixos-2605";
+    commute-runner.inputs.nixpkgs.follows = "nixos-2611";
   };
 
   outputs =
@@ -94,7 +94,7 @@
 
       mkHost =
         hostname:
-        inputs.nixos-2605.lib.nixosSystem {
+        inputs.nixos-2611.lib.nixosSystem {
           inherit system;
           specialArgs = {
             inherit inputs nixos-unstable nixos-2505;

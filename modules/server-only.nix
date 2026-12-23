@@ -10,4 +10,7 @@
 
   # Allow root to inspect the local infra git checkout if needed.
   programs.git.config.safe.directory = "/home/albi/src/infra";
+
+  # Provides fusermount3 + /etc/fuse.conf (opt-in since NixOS 26.11; needed for `restic mount`, etc.).
+  programs.fuse.enable = true;
 }
