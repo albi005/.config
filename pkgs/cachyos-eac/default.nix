@@ -10,29 +10,29 @@
   nixos-unstable,
 }:
 let
-  kernelVersion = "7.3.7";
-  kernelRelease = "3";
+  kernelVersion = "7.3.9";
+  kernelRelease = "1";
   modDirVersion = "${kernelVersion}-${kernelRelease}-cachyos-eac";
   nvidiaVersion = "620.85.02";
 
   kernelSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
-    hash = "sha256-HwFpVfMGTW0ui8KSYP62ps7hXAXOqGVqk1t1kNNNTMM=";
+    hash = "sha256-JaghjkGuXOTRzRzD6GvsHj2mEIbxEf8udTNBuUBxjHs=";
   };
 
   nvidiaOpenSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
-    hash = "sha256-3/l5p9AWC3tlnOW2xQ3ph7cXsAZ+ZGPOTxk/2hcqjfA=";
+    hash = "sha256-dxkaQCSfpNBEEHbJ/JqpIvf8Daun8lU8y2XF8hmeSUw=";
   };
 
   zfsSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-zfs-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
-    hash = "sha256-NnpxUxXo9GhwGVcvvVf1Rsr+sNmLKo2bkF10J+Fjw9U=";
+    hash = "sha256-TVKHaftoeKvYewjNPtklqUuKFSMuiEjpuhGxPbRey8M=";
   };
 
   systemdBootSrc = fetchurl {
-    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst";
-    hash = "sha256-VVOov5qZydkkFEFOmRT7A1YIrr8AnDea8NNnJXqt/KY=";
+    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.3_1-1-x86_64.pkg.tar.zst";
+    hash = "sha256-wGxqrph0uej9h2hjPMWVxVhuuk4eyBoIhDkYUqgc6qQ=";
   };
 
   signingKeySrc = fetchurl {
@@ -65,6 +65,12 @@ let
         tar --zstd -xf "$src" -C work
         cp -a "work/usr/lib/modules/${modDirVersion}/extramodules/." \
           "$out/lib/modules/${modDirVersion}/extramodules/"
+
+        # NixOS 26.11's aggregateModules (kmod/aggregator.nix) concatenates
+        # <module>.ko.cer for every external module into modules.cer.
+        find "$out/lib/modules/${modDirVersion}/extramodules" -type f -name '*.ko*' | while read -r ko; do
+          touch "''${ko%%.ko*}.ko.cer"
+        done
       '';
 
       meta = {
@@ -108,6 +114,9 @@ let
 
         # Generate modules.dep / modules.alias without touching any .ko.zst signatures
         depmod -b "$modules" "${modDirVersion}"
+
+        # NixOS 26.11's aggregateModules (kmod/aggregator.nix) expects modules.cer
+        touch "$modules/lib/modules/${modDirVersion}/modules.cer"
       '';
 
       passthru = {
@@ -195,7 +204,7 @@ let
 
   systemdBootSigned = stdenvNoCC.mkDerivation {
     pname = "systemd-boot-cachyos-signed";
-    version = "262.2_1-1";
+    version = "262.3_1-1";
     src = systemdBootSrc;
 
     nativeBuildInputs = [ zstd ];

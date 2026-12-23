@@ -80,7 +80,12 @@ in
 
   users.users.albi.packages = with pkgs; [
     alacritty # terminal emulator
-    albert # app launcher, like spotlight on macos
+    # Workaround: Qt 6.12's QFileIconProvider no longer transitively includes <QFileInfo>
+    (albert.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        sed -i '1i #include <QFileInfo>' src/icon/filetypeicon.cpp
+      '';
+    })) # app launcher, like spotlight on macos
     appimage-run # `appimage-run Fortnite.AppImage`
     beeper # all your chats in one app
     bluetuith # bluetooth manager tui
