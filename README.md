@@ -192,7 +192,7 @@ update # nix flake update --flake ~/src/infra
    ```nix
    # If the app repo has its own flake.nix (preferred):
    myapp.url = "github:albi005/myapp";
-   myapp.inputs.nixpkgs.follows = "nixos-2605";
+   myapp.inputs.nixpkgs.follows = "nixos-2611";
 
    # Or source-only (build it in this repo instead):
    myapp = { url = "github:albi005/myapp"; flake = false; };

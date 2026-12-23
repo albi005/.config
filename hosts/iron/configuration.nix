@@ -113,7 +113,7 @@
             ConnectionStrings__Database = "Data Source=/data/menza.db";
             Firebase__ServiceAccount = "/data/service-account.json";
           };
-          environmentFiles = [ /home/albi/secrets/menza.env ];
+          environmentFiles = [ "/home/albi/secrets/menza.env" ];
           ports = [ "127.0.0.1:10002:8080" ];
           extraOptions = [
             "--security-opt=no-new-privileges"
@@ -142,7 +142,7 @@
             DOTNET_gcServer = "0";
             ConnectionStrings__Database = "Data Source=/data/keletikuria.db";
           };
-          environmentFiles = [ /home/albi/secrets/keletikuria.env ];
+          environmentFiles = [ "/home/albi/secrets/keletikuria.env" ];
           ports = [ "127.0.0.1:10006:8080" ];
           extraOptions = [
             "--security-opt=no-new-privileges"
@@ -183,7 +183,7 @@
             "--log-driver=journald"
           ];
           ports = [ "127.0.0.1:10007:8080" ];
-          environmentFiles = [ /home/albi/secrets/startsch.env ];
+          environmentFiles = [ "/home/albi/secrets/startsch.env" ];
           user = "2001:2001";
           environment = {
             DOTNET_gcServer = "0"; # use RAM optimized Desktop GC
@@ -349,11 +349,11 @@
       # discovery for HA and the Thread border router.
       enable = true;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        addresses = true;
-        domain = true;
-        userServices = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+        publish-domain = true;
+        disable-user-service-publishing = false;
       };
     };
     # OTBR stays native. The official container's OpenThread mDNS stack

@@ -408,9 +408,9 @@ in
     };
   };
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=300M
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "300M";
+  };
 
   # blank tty after 60 seconds
   boot.kernelParams = [ "consoleblank=60" ];

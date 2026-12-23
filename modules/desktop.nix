@@ -28,6 +28,7 @@ in
   programs.seahorse.enable = true; # gnome encryption key and password manager
   programs.wireshark.enable = true; # network protocol analyzer
   security.polkit.enable = true; # gui sudo
+  security.polkit.enablePkexecWrapper = true; # setuid pkexec wrapper (opt-in since 26.11; needed for GUI privilege escalation like gparted)
   services.gnome.gnome-keyring.enable = true; # security credential store
   services.comin.desktop.enable = true; # desktop notifications on comin deploys
   services.gvfs.enable = true; # GNOME Virtual file system
@@ -406,7 +407,7 @@ in
   };
 
   # services.greetd.enable = false;
-  programs.regreet = {
+  services.displayManager.regreet = {
     # enable = false;
     theme = {
       package = pkgs.catppuccin-gtk.override {
@@ -441,7 +442,6 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   # Make electron apps use wayland
