@@ -32,7 +32,7 @@ let
 
   systemdBootSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.3_1-1-x86_64.pkg.tar.zst";
-    hash = "sha256-wGxqrph0uej9h2hjPMWVxVhuuk4eyBoIhDkYUqgc6qQ=";
+    hash = "sha256-N5y2bQBtRZjjbi9TPmUaNiBYPbOHPa4vFd21+HoW9aY=";
   };
 
   signingKeySrc = fetchurl {
