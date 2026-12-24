@@ -14,6 +14,7 @@ let
   kernelRelease = "1";
   modDirVersion = "${kernelVersion}-${kernelRelease}-cachyos-eac";
   nvidiaVersion = "620.85.02";
+  systemdBootVersion = "263_1-1";
 
   kernelSrc = fetchurl {
     url = "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-${kernelVersion}-${kernelRelease}-x86_64.pkg.tar.zst";
@@ -31,8 +32,8 @@ let
   };
 
   systemdBootSrc = fetchurl {
-    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.3_1-1-x86_64.pkg.tar.zst";
-    hash = "sha256-N5y2bQBtRZjjbi9TPmUaNiBYPbOHPa4vFd21+HoW9aY=";
+    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-${systemdBootVersion}-x86_64.pkg.tar.zst";
+    hash = "sha256-KBh93vyXQdOQ/HLkceLXDz0mv6l9pv5kT6Kzr1iNZLE=";
   };
 
   signingKeySrc = fetchurl {
@@ -204,7 +205,7 @@ let
 
   systemdBootSigned = stdenvNoCC.mkDerivation {
     pname = "systemd-boot-cachyos-signed";
-    version = "262.3_1-1";
+    version = systemdBootVersion;
     src = systemdBootSrc;
 
     nativeBuildInputs = [ zstd ];
