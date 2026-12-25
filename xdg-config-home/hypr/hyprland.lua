@@ -119,6 +119,8 @@ hl.config{
         focus_on_activate = true,
         initial_workspace_tracking = 1,
         middle_click_paste = false,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
         -- enable_anr_dialog = false # disable app not responding dialog for debugging flutter apps
     },
 }

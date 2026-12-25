@@ -8,8 +8,8 @@ let
   isLaptop = config.networking.hostName == "water";
 
   hyprctl = "${config.programs.hyprland.package}/bin/hyprctl";
-  dpmsOn = ''${hyprctl} dispatch "hl.dsp.dpms('enable')"'';
-  dpmsOff = ''${hyprctl} dispatch "hl.dsp.dpms('disable')"'';
+  dpmsOn = ''${hyprctl} dispatch "hl.dsp.dpms{ action = 'enable' }"'';
+  dpmsOff = ''${hyprctl} dispatch "hl.dsp.dpms{ action = 'disable' }"'';
   hyprlockBin = "${pkgs.hyprlock}/bin/hyprlock";
   pidof = "${pkgs.procps}/bin/pidof";
   loginctl = "${pkgs.systemd}/bin/loginctl";
