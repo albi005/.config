@@ -278,6 +278,10 @@ def run_gui(raw_bytes: bytes, args: argparse.Namespace) -> int:
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
+    # Ensure Wayland xdg_toplevel app_id is "imgopt" even when wrapped by Nix.
+    GLib.set_prgname("imgopt")
+    GLib.set_application_name("imgopt")
+
     src_img = Image.open(io.BytesIO(raw_bytes))
     src_img.load()
     if src_img.mode not in ("RGB", "RGBA"):
@@ -302,7 +306,6 @@ def run_gui(raw_bytes: bytes, args: argparse.Namespace) -> int:
     class ImgOptWindow(Gtk.Window):
         def __init__(self) -> None:
             super().__init__(title="imgopt")
-            self.set_wmclass("imgopt", "imgopt")
             self.set_default_size(980, 720)
             self.set_position(Gtk.WindowPosition.CENTER)
 

@@ -8,6 +8,8 @@ let
   isLaptop = config.networking.hostName == "water";
 
   hyprctl = "${config.programs.hyprland.package}/bin/hyprctl";
+  dpmsOn = ''${hyprctl} dispatch "hl.dsp.dpms('enable')"'';
+  dpmsOff = ''${hyprctl} dispatch "hl.dsp.dpms('disable')"'';
   hyprlockBin = "${pkgs.hyprlock}/bin/hyprlock";
   pidof = "${pkgs.procps}/bin/pidof";
   loginctl = "${pkgs.systemd}/bin/loginctl";
@@ -92,9 +94,12 @@ let
         cat "$STATE_FILE"
         return
       fi
-      local out
+      local out prof
       out="$("$HYPRCTL" hyprsunset temperature 2>/dev/null | tr -dc '0-9' || true)"
-      if [[ -n "$out" && "$out" -lt 6500 ]]; then
+      prof="$("$HYPRCTL" hyprsunset profile 2>/dev/null || true)"
+      if [[ "$out" == "6000" ]] && grep -q "Identity: true" <<<"$prof"; then
+        echo "off"
+      elif [[ -n "$out" && "$out" -lt 6000 ]]; then
         echo "$out"
       else
         echo "off"
@@ -311,7 +316,7 @@ in
           general = {
             lock_cmd = "${pidof} hyprlock || ${hyprlockBin}";
             before_sleep_cmd = "${loginctl} lock-session";
-            after_sleep_cmd = "${hyprctl} dispatch dpms on";
+            after_sleep_cmd = dpmsOn;
             ignore_dbus_inhibit = false;
             ignore_systemd_inhibit = false;
           };
@@ -330,8 +335,8 @@ in
                 }
                 {
                   timeout = 360;
-                  on-timeout = "${hyprctl} dispatch dpms off";
-                  on-resume = "${hyprctl} dispatch dpms on && ${brightnessctl} -r";
+                  on-timeout = dpmsOff;
+                  on-resume = "${dpmsOn} && ${brightnessctl} -r";
                 }
                 {
                   timeout = 900;
@@ -348,8 +353,8 @@ in
                 }
                 {
                   timeout = 900;
-                  on-timeout = "${hyprctl} dispatch dpms off";
-                  on-resume = "${hyprctl} dispatch dpms on";
+                  on-timeout = dpmsOff;
+                  on-resume = dpmsOn;
                 }
               ];
         };
