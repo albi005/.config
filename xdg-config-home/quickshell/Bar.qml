@@ -14,6 +14,11 @@ Scope {
     required property var notifications
 
     property string clockText: ""
+    readonly property var huDays: ["v.", "h.", "k.", "sze.", "cs.", "p.", "szo."]
+
+    function formatClock(d) {
+        return Qt.formatDateTime(d, "yyyy. MM. dd.") + ", " + huDays[d.getDay()] + ", " + Qt.formatDateTime(d, "HH:mm t")
+    }
 
     Timer {
         interval: 1000
@@ -21,7 +26,7 @@ Scope {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            root.clockText = Qt.formatDateTime(new Date(), "ddd dd MMM  HH:mm")
+            root.clockText = root.formatClock(new Date())
         }
     }
 
