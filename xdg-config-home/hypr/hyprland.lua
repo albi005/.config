@@ -10,20 +10,19 @@ hl.env('BROWSER', browser)
 -- https://www.electronjs.org/docs/latest/api/environment-variables#electron_ozone_platform_hint-linux
 hl.env('ELECTRON_OZONE_PLATFORM_HINT', 'wayland')
 
---novideo
-hl.env('LIBVA_DRIVER_NAME', 'nvidia')
+-- Only export NVIDIA-specific env vars when the NVIDIA kernel module is loaded
+local nvidia_proc = io.open('/proc/driver/nvidia/version', 'r')
+if nvidia_proc then
+    nvidia_proc:close()
+    hl.env('LIBVA_DRIVER_NAME', 'nvidia')
+    hl.env('GBM_BACKEND', 'nvidia-drm')
+    hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
+end
 hl.env('XDG_SESSION_TYPE', 'wayland')
-hl.env('GBM_BACKEND', 'nvidia-drm')
-hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
 hl.env('WLR_NO_HARDWARE_CURSORS', '1')
 
-hl.on('hyprland.start', function()
-    hl.exec_cmd'ags'
-    hl.exec_cmd'albert'
-    -- hyprpaper, hypridle, and hyprsunset are managed by Home Manager systemd user services
-    hl.exec_cmd'lxqt-policykit-agent'
-    hl.exec_cmd'wl-paste --watch cliphist store'
-end)
+-- quickshell, swaync, vicinae, hyprpolkitagent, hyprpaper, hypridle, and hyprsunset
+-- are all managed by Home Manager systemd user services under graphical-session.target.
 
 hl.monitor{
     output = 'desc:Samsung Electric Company LS24AG30x H4PW100111',
@@ -120,39 +119,37 @@ hl.config{
 }
 
 hl.layer_rule{
-    name = 'layerrule-1',
+    name = 'quickshell-bar',
     match = {
-        namespace = 'waybar',
+        namespace = 'quickshell-bar',
     },
     blur = true,
+    ignore_alpha = 0.2,
 }
 hl.layer_rule{
-    name = 'layerrule-2',
+    name = 'vicinae',
     match = {
-        namespace = 'bar-0',
+        namespace = 'vicinae',
     },
     blur = true,
+    ignore_alpha = 0.2,
+    no_anim = true,
 }
 hl.layer_rule{
-    name = 'layerrule-3',
+    name = 'swaync-control-center',
     match = {
-        namespace = 'bar-1',
+        namespace = 'swaync-control-center',
     },
     blur = true,
+    ignore_alpha = 0.2,
 }
 hl.layer_rule{
-    name = 'layerrule-4',
+    name = 'swaync-notification-window',
     match = {
-        namespace = 'bar-2',
+        namespace = 'swaync-notification-window',
     },
     blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-5',
-    match = {
-        namespace = 'rofi',
-    },
-    blur = true,
+    ignore_alpha = 0.2,
 }
 
 -- windowrule = float,kruler
@@ -171,14 +168,6 @@ hl.window_rule{
         title = '(GrafikaApp)',
     },
     float = true,
-}
-hl.window_rule{
-    name = "fix-albert",
-    match = {
-        title = "Albert"
-    },
-    decorate = false,
-    no_blur = true,
 }
 hl.window_rule{
     name = 'imgopt',
@@ -268,15 +257,15 @@ hl.bind('SUPER + C', hl.dsp.window.close())
 hl.bind('CTRL + SHIFT + SUPER + I', hl.dsp.exec_cmd'uwsm stop')
 hl.bind('SUPER + E', hl.dsp.exec_cmd'nemo')
 hl.bind('SUPER + F', hl.dsp.window.float{ action = 'toggle' })
-hl.bind('SUPER + R', hl.dsp.exec_cmd"echo -n '[\"toggle\"]' | nc -U ~/.cache/albert/ipc_socket")
-hl.bind('SUPER + V',
-    hl.dsp.exec_cmd'rofi -modi clipboard:~/.config/hypr/cliphist-rofi-img.sh -show clipboard -show-icons')
+hl.bind('SUPER + R', hl.dsp.exec_cmd'vicinae toggle')
+hl.bind('SUPER + P', hl.dsp.exec_cmd'jb-projects')
+hl.bind('SUPER + V', hl.dsp.exec_cmd'vicinae deeplink vicinae://launch/clipboard/history')
 hl.bind('SUPER + W', hl.dsp.exec_cmd(browser))
-hl.bind('SUPER + PERIOD', hl.dsp.exec_cmd'wofi-emoji')
-hl.bind('SUPER + A', hl.dsp.exec_cmd'pkill ags; ags')
+hl.bind('SUPER + PERIOD', hl.dsp.exec_cmd'vicinae deeplink vicinae://launch/core/search-emojis')
+hl.bind('SUPER + D', hl.dsp.exec_cmd'swaync-client -t -sw')
+hl.bind('SUPER + A', hl.dsp.exec_cmd'systemctl --user restart quickshell.service')
 hl.bind('SUPER + S', hl.dsp.exec_cmd'jetbrains-toolbox')
 hl.bind('SUPER + SHIFT + C', hl.dsp.exec_cmd'hyprpicker -a')
-hl.bind('SUPER + Z', hl.dsp.exec_cmd'qalculate-qt')
 hl.bind('SUPER + Escape', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
 hl.bind('XF86ScreenSaver', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
 hl.bind('SUPER + N', hl.dsp.exec_cmd'nightlight toggle')
