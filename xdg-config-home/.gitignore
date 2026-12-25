@@ -41,4 +41,7 @@ ags/README.md
 ags/types
 albert/config.lock
 hypr/host.lua
+hypr/hypridle.conf
+hypr/hyprlock.conf
 hypr/hyprpaper.conf
+hypr/hyprsunset.conf
