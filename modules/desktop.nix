@@ -131,7 +131,7 @@ in
         })
     )
     # sqlitebrowser
-    nixos-2505.thunderbird # email client
+    nixos-unstable.thunderbird # email client
     # tinymist # typst language server
     totem # videos
     # typst # LaTeX but rust
