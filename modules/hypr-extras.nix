@@ -67,7 +67,7 @@ let
     DEFAULT_TEMP=3800
 
     notify() {
-      "$NOTIFY" -a nightlight \
+      "$NOTIFY" -a nightlight -i weather-clear-night \
         -h string:x-canonical-private-synchronous:nightlight \
         -t 1800 \
         "Night Light" "$1" 2>/dev/null || true

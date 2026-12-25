@@ -10,17 +10,21 @@ hl.env('BROWSER', browser)
 -- https://www.electronjs.org/docs/latest/api/environment-variables#electron_ozone_platform_hint-linux
 hl.env('ELECTRON_OZONE_PLATFORM_HINT', 'wayland')
 
---novideo
-hl.env('LIBVA_DRIVER_NAME', 'nvidia')
 hl.env('XDG_SESSION_TYPE', 'wayland')
-hl.env('GBM_BACKEND', 'nvidia-drm')
-hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
 hl.env('WLR_NO_HARDWARE_CURSORS', '1')
 
+--novideo (only on hosts with NVIDIA driver loaded)
+local nvidia_proc = io.open('/proc/driver/nvidia/version', 'r')
+if nvidia_proc then
+    nvidia_proc:close()
+    hl.env('LIBVA_DRIVER_NAME', 'nvidia')
+    hl.env('GBM_BACKEND', 'nvidia-drm')
+    hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
+end
+
 hl.on('hyprland.start', function()
-    hl.exec_cmd'ags'
     hl.exec_cmd'albert'
-    -- hyprpaper, hypridle, and hyprsunset are managed by Home Manager systemd user services
+    -- quickshell, hyprpaper, hypridle, and hyprsunset are managed by Home Manager systemd user services
     hl.exec_cmd'lxqt-policykit-agent'
     hl.exec_cmd'wl-paste --watch cliphist store'
 end)
@@ -120,35 +124,22 @@ hl.config{
 }
 
 hl.layer_rule{
-    name = 'layerrule-1',
+    name = 'layerrule-quickshell-bar',
     match = {
-        namespace = 'waybar',
+        namespace = 'quickshell-bar',
     },
     blur = true,
 }
 hl.layer_rule{
-    name = 'layerrule-2',
+    name = 'layerrule-quickshell-notifications',
     match = {
-        namespace = 'bar-0',
+        namespace = 'quickshell-notifications',
     },
     blur = true,
+    ignore_alpha = 0,
 }
 hl.layer_rule{
-    name = 'layerrule-3',
-    match = {
-        namespace = 'bar-1',
-    },
-    blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-4',
-    match = {
-        namespace = 'bar-2',
-    },
-    blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-5',
+    name = 'layerrule-rofi',
     match = {
         namespace = 'rofi',
     },
@@ -273,7 +264,9 @@ hl.bind('SUPER + V',
     hl.dsp.exec_cmd'rofi -modi clipboard:~/.config/hypr/cliphist-rofi-img.sh -show clipboard -show-icons')
 hl.bind('SUPER + W', hl.dsp.exec_cmd(browser))
 hl.bind('SUPER + PERIOD', hl.dsp.exec_cmd'wofi-emoji')
-hl.bind('SUPER + A', hl.dsp.exec_cmd'pkill ags; ags')
+hl.bind('SUPER + A', hl.dsp.exec_cmd'systemctl --user restart quickshell.service')
+hl.bind('SUPER + D', hl.dsp.exec_cmd'qs ipc call notifications toggle')
+hl.bind('SUPER + SHIFT + D', hl.dsp.exec_cmd'qs ipc call notifications toggleDnd')
 hl.bind('SUPER + S', hl.dsp.exec_cmd'jetbrains-toolbox')
 hl.bind('SUPER + SHIFT + C', hl.dsp.exec_cmd'hyprpicker -a')
 hl.bind('SUPER + Z', hl.dsp.exec_cmd'qalculate-qt')
