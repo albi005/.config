@@ -1,0 +1,157 @@
+# Declarative Noctalia v5.6.0 shell configuration.
+# Runtime UI tweaks are stored separately in ~/.local/state/noctalia/settings.toml.
+
+[theme]
+mode = "dark"
+source = "builtin"
+builtin = "Catppuccin"
+shell_mode = "follow"
+# Keep GTK/Qt/dconf theming managed declaratively by Home Manager + Stylix.
+sync_color_scheme = false
+
+[theme.templates]
+enable_builtin_templates = false
+enable_community_templates = false
+
+[shell]
+setup_wizard_enabled = false
+clipboard_enabled = true
+clipboard_history_max_entries = 100
+clipboard_keep_from_closed_apps = true
+polkit_agent = false
+telemetry_enabled = false
+time_format = "{:%H:%M}"
+date_format = "%a, %b %d"
+
+[shell.launcher]
+default_view = "recent"
+layout = "full"
+provider_prefix = "/"
+search_position = "top"
+show_icons = true
+show_session_button = true
+show_settings_button = true
+sort_by_usage = true
+track_usage = true
+width = 760
+
+[shell.panel]
+borders = true
+shadow = true
+launcher_placement = "floating"
+launcher_position = "center"
+clipboard_placement = "floating"
+clipboard_position = "center"
+control_center_placement = "attached"
+control_center_position = "auto"
+session_placement = "attached"
+session_position = "auto"
+
+[location]
+auto_locate = false
+custom_schedule = true
+sunrise = "07:00"
+sunset = "20:30"
+
+[nightlight]
+enabled = true
+force = false
+temperature_day = 6500
+temperature_night = 4000
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+transition_on_startup = false
+
+[notification]
+enable_daemon = true
+position = "top_right"
+group_by_app = true
+keep_dismissed_in_history = true
+show_actions = true
+show_app_name = true
+show_progress_bar = true
+width = 360
+offset_x = 16
+offset_y = 8
+
+[osd]
+enabled = true
+position = "top_center"
+orientation = "horizontal"
+hide_delay_ms = 1400
+
+[bar]
+order = [ "default" ]
+
+[bar.default]
+enabled = true
+position = "top"
+layer = "top"
+reserve_space = true
+thickness = 34
+padding = 12
+widget_spacing = 6
+margin_edge = 0
+margin_ends = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+background_opacity = 0.92
+compositor_blur = true
+shadow = false
+hover_highlight = true
+show_tooltip = true
+start = [
+  "launcher",
+  "workspaces",
+  "media",
+]
+center = [ "clock" ]
+end = [
+  "jb",
+  "dev_cli",
+  "tray",
+  "volume",
+  "battery",
+  "notifications",
+  "control-center",
+  "session",
+]
+
+[widget.workspaces]
+type = "workspaces"
+focused_output_only = true
+hide_when_empty = true
+show_labels = true
+label_source = "name"
+style = "regular"
+
+[widget.media]
+type = "media"
+art_size = 16.0
+min_length = 80.0
+max_length = 240.0
+hide_when_no_media = true
+
+[widget.jb]
+type = "custom_button"
+glyph = "code"
+label = "jb"
+tooltip = "JetBrains recent projects (Super+P)"
+
+[widget.jb.actions]
+left = "exec jb-projects"
+
+[widget.dev_cli]
+type = "custom_button"
+glyph = "terminal-2"
+label = "dev"
+tooltip = "Open infra .dev CLI"
+
+[widget.dev_cli.actions]
+left = "exec alacritty -e bash -lc 'if command -v dev >/dev/null 2>&1; then dev --help; else echo \"infra .dev CLI (available on hosts with ~/src/infra)\"; fi; exec bash'"

@@ -6,12 +6,8 @@
 
 # include
 !/.gitignore
-!/ags/
-!/ags/**
 !/alacritty/
 !/alacritty/**
-!/albert/
-!/albert/**
 !/clipcat/
 !/clipcat/**
 !/eww/
@@ -26,22 +22,15 @@
 !/ideavim/**
 !/kitty/
 !/kitty/**
+!/noctalia/
+!/noctalia/**
 !/nvim/
 !/nvim/**
-!/rofi/
-!/rofi/**
-!/waybar/
-!/waybar/**
 !/wezterm/
 !/wezterm/**
 !/mimeapps.list
 
 # exclude (generated/runtime files inside whitelisted directories)
-ags/README.md
-ags/types
-albert/config.lock
 hypr/host.lua
 hypr/hypridle.conf
 hypr/hyprlock.conf
-hypr/hyprpaper.conf
-hypr/hyprsunset.conf
