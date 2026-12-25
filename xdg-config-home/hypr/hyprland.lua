@@ -10,19 +10,19 @@ hl.env('BROWSER', browser)
 -- https://www.electronjs.org/docs/latest/api/environment-variables#electron_ozone_platform_hint-linux
 hl.env('ELECTRON_OZONE_PLATFORM_HINT', 'wayland')
 
---novideo
-hl.env('LIBVA_DRIVER_NAME', 'nvidia')
+-- Wayland session & NVIDIA env vars (only when NVIDIA driver is loaded)
 hl.env('XDG_SESSION_TYPE', 'wayland')
-hl.env('GBM_BACKEND', 'nvidia-drm')
-hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
-hl.env('WLR_NO_HARDWARE_CURSORS', '1')
+local nvidia_proc = io.open('/proc/driver/nvidia/version', 'r')
+if nvidia_proc then
+    nvidia_proc:close()
+    hl.env('LIBVA_DRIVER_NAME', 'nvidia')
+    hl.env('GBM_BACKEND', 'nvidia-drm')
+    hl.env('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
+    hl.env('WLR_NO_HARDWARE_CURSORS', '1')
+end
 
 hl.on('hyprland.start', function()
-    hl.exec_cmd'ags'
-    hl.exec_cmd'albert'
-    -- hyprpaper, hypridle, and hyprsunset are managed by Home Manager systemd user services
-    hl.exec_cmd'lxqt-policykit-agent'
-    hl.exec_cmd'wl-paste --watch cliphist store'
+    -- noctalia, vicinae, hypridle, and hyprpolkitagent are managed by systemd user services
 end)
 
 hl.monitor{
@@ -120,39 +120,20 @@ hl.config{
 }
 
 hl.layer_rule{
-    name = 'layerrule-1',
+    name = 'vicinae',
     match = {
-        namespace = 'waybar',
+        namespace = 'vicinae',
     },
     blur = true,
+    ignore_alpha = 0,
 }
 hl.layer_rule{
-    name = 'layerrule-2',
+    name = 'noctalia',
     match = {
-        namespace = 'bar-0',
+        namespace = '^noctalia-',
     },
     blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-3',
-    match = {
-        namespace = 'bar-1',
-    },
-    blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-4',
-    match = {
-        namespace = 'bar-2',
-    },
-    blur = true,
-}
-hl.layer_rule{
-    name = 'layerrule-5',
-    match = {
-        namespace = 'rofi',
-    },
-    blur = true,
+    ignore_alpha = 0,
 }
 
 -- windowrule = float,kruler
@@ -171,14 +152,6 @@ hl.window_rule{
         title = '(GrafikaApp)',
     },
     float = true,
-}
-hl.window_rule{
-    name = "fix-albert",
-    match = {
-        title = "Albert"
-    },
-    decorate = false,
-    no_blur = true,
 }
 hl.window_rule{
     name = 'imgopt',
@@ -268,19 +241,18 @@ hl.bind('SUPER + C', hl.dsp.window.close())
 hl.bind('CTRL + SHIFT + SUPER + I', hl.dsp.exec_cmd'uwsm stop')
 hl.bind('SUPER + E', hl.dsp.exec_cmd'nemo')
 hl.bind('SUPER + F', hl.dsp.window.float{ action = 'toggle' })
-hl.bind('SUPER + R', hl.dsp.exec_cmd"echo -n '[\"toggle\"]' | nc -U ~/.cache/albert/ipc_socket")
-hl.bind('SUPER + V',
-    hl.dsp.exec_cmd'rofi -modi clipboard:~/.config/hypr/cliphist-rofi-img.sh -show clipboard -show-icons')
+hl.bind('SUPER + R', hl.dsp.exec_cmd'vicinae toggle')
+hl.bind('SUPER + P', hl.dsp.exec_cmd'jb-projects')
+hl.bind('SUPER + V', hl.dsp.exec_cmd'vicinae deeplink vicinae://launch/clipboard/history')
 hl.bind('SUPER + W', hl.dsp.exec_cmd(browser))
-hl.bind('SUPER + PERIOD', hl.dsp.exec_cmd'wofi-emoji')
-hl.bind('SUPER + A', hl.dsp.exec_cmd'pkill ags; ags')
+hl.bind('SUPER + PERIOD', hl.dsp.exec_cmd'vicinae deeplink vicinae://launch/core/search-emojis')
+hl.bind('SUPER + D', hl.dsp.exec_cmd'noctalia msg panel-toggle control-center')
 hl.bind('SUPER + S', hl.dsp.exec_cmd'jetbrains-toolbox')
 hl.bind('SUPER + SHIFT + C', hl.dsp.exec_cmd'hyprpicker -a')
-hl.bind('SUPER + Z', hl.dsp.exec_cmd'qalculate-qt')
 hl.bind('SUPER + Escape', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
 hl.bind('XF86ScreenSaver', hl.dsp.exec_cmd'pidof hyprlock || hyprlock')
-hl.bind('SUPER + N', hl.dsp.exec_cmd'nightlight toggle')
-hl.bind('SUPER + SHIFT + N', hl.dsp.exec_cmd'nightlight cycle')
+hl.bind('SUPER + N', hl.dsp.exec_cmd'noctalia msg nightlight-force-toggle')
+hl.bind('SUPER + SHIFT + N', hl.dsp.exec_cmd'noctalia msg nightlight-toggle')
 hl.bind('SUPER + I', hl.dsp.exec_cmd'imgopt')
 hl.bind('SUPER + SHIFT + I', hl.dsp.exec_cmd'imgopt --capture')
 
@@ -357,12 +329,12 @@ hl.bind('SUPER + mouse:273', hl.dsp.window.resize())
 -- https://www.reddit.com/r/hyprland/comments/1707yb8/comment/k3j8jgn
 -- l -> do stuff even when locked
 -- e -> repeats when key is held
-hl.bind('XF86AudioRaiseVolume', hl.dsp.exec_cmd'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+', { locked = true, repeating = true })
-hl.bind('XF86AudioLowerVolume', hl.dsp.exec_cmd'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-', { locked = true, repeating = true })
-hl.bind('XF86AudioMute', hl.dsp.exec_cmd'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle', { locked = true })
-hl.bind('XF86AudioMicMute', hl.dsp.exec_cmd'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle', { locked = true })
-hl.bind('XF86MonBrightnessUp', hl.dsp.exec_cmd'brightnessctl set 5%+', { locked = true, repeating = true })
-hl.bind('XF86MonBrightnessDown', hl.dsp.exec_cmd'brightnessctl set 5%-', { locked = true, repeating = true })
+hl.bind('XF86AudioRaiseVolume', hl.dsp.exec_cmd'noctalia msg volume-up', { locked = true, repeating = true })
+hl.bind('XF86AudioLowerVolume', hl.dsp.exec_cmd'noctalia msg volume-down', { locked = true, repeating = true })
+hl.bind('XF86AudioMute', hl.dsp.exec_cmd'noctalia msg volume-mute', { locked = true })
+hl.bind('XF86AudioMicMute', hl.dsp.exec_cmd'noctalia msg mic-mute', { locked = true })
+hl.bind('XF86MonBrightnessUp', hl.dsp.exec_cmd'noctalia msg brightness-up', { locked = true, repeating = true })
+hl.bind('XF86MonBrightnessDown', hl.dsp.exec_cmd'noctalia msg brightness-down', { locked = true, repeating = true })
 hl.bind('XF86AudioPlay', hl.dsp.exec_cmd'playerctl play-pause', { locked = true })
 hl.bind('XF86AudioNext', hl.dsp.exec_cmd'playerctl next', { locked = true })
 hl.bind('XF86AudioPrev', hl.dsp.exec_cmd'playerctl previous', { locked = true })
